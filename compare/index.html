@@ -307,7 +307,8 @@
       nav.innerHTML = `<a class="nav-pill active" href="./index.html">Compare All 3</a>` + MODELS.map(m => {
         if (m.has_charts) {
           const ver = m.assumptions ? ` (${m.assumptions.version})` : "";
-          return `<a class="nav-pill" href="../models/${m.id}/charts/index.html">${m.label}${ver}</a>`;
+          return `<a class="nav-pill" href="../models/${m.id}/charts/index.html">${m.label}${ver}</a>` +
+            (m.id === "gemini" ? `<a class="nav-pill" href="../models/gemini/charts/crossovers.html">GW Crossovers</a>` : "");
         }
         return `<a class="nav-pill disabled" href="#status">${m.label} (Pending)</a>`;
       }).join("");

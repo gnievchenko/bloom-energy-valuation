@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bloom Energy (NYSE: BE) — Cost &amp; LCOE vs. Cumulative Deployment (GW) Crossovers</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0;
+      background: #FFFFFF; color: #333333;
+      font-family: Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .site-nav { border-bottom: 1px solid #E5E5E5; background: #FFFFFF; }
+    .site-nav-inner {
+      max-width: 1160px; margin: 0 auto; padding: 10px 24px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      font-size: 13px;
+    }
+    .site-nav-brand { font-weight: 700; color: #333333; text-decoration: none; }
+    .site-nav-links { display: flex; flex-wrap: wrap; gap: 6px; }
+    .nav-pill {
+      padding: 4px 10px; border-radius: 4px; text-decoration: none;
+      color: #333333; border: 1px solid #D4D4D4; font-size: 12px;
+    }
+    .nav-pill:hover { border-color: #2A78D6; color: #2A78D6; }
+    .nav-pill.active { background: #2A78D6; color: #FFFFFF; border-color: #2A78D6; }
+    .nav-pill.disabled { color: #9A9A9A; border-color: #E5E5E5; }
+
+    .container { max-width: 1160px; margin: 0 auto; padding: 28px 24px 64px; }
+    .page-header {
+      padding-bottom: 16px; border-bottom: 1px solid #E5E5E5;
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px;
+      margin-bottom: 32px;
+    }
+    .page-title { font-size: 20px; font-weight: 700; color: #333333; }
+    .page-sub { font-size: 12px; color: #52514E; margin-top: 4px; line-height: 1.45; }
+
+    .controls-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+    .ctrl-group { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 12px; }
+    .ctrl-label { color: #52514E; margin-right: 4px; }
+    .ctrl-btn {
+      background: #FFFFFF; color: #333333; border: 1px solid #D4D4D4;
+      padding: 4px 9px; border-radius: 4px; cursor: pointer;
+      font-family: Helvetica, Arial, sans-serif; font-size: 12px;
+    }
+    .ctrl-btn[data-active="true"] {
+      background: #2A78D6; color: #FFFFFF; border-color: #2A78D6;
+    }
+
+    section { margin-bottom: 52px; }
+    .sec-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 10px;
+    }
+    .chart-caption-title { font-size: 15px; font-weight: 700; color: #333333; }
+    .chart-caption-note { font-size: 12px; color: #52514E; line-height: 1.45; margin-top: 8px; }
+
+    .fig1-box { max-width: 720px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    @media (max-width: 980px) { .grid-3 { grid-template-columns: 1fr; } }
+
+    .matrix-row { margin-bottom: 24px; }
+    .row-header {
+      font-size: 13px; font-weight: 700; color: #333333;
+      padding-bottom: 4px; margin-bottom: 10px; border-bottom: 1px solid #E5E5E5;
+    }
+    .panel-title { font-size: 12px; font-weight: 700; color: #52514E; margin-bottom: 4px; }
+
+    .legend-row {
+      display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+      gap: 8px 24px; padding-top: 8px; font-size: 13px; color: #333333;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .swatch-ln { width: 16px; height: 0; border-top: 2px solid #333333; display: inline-block; }
+    .swatch-ln.dashed { border-top-style: dashed; }
+
+    svg { display: block; width: 100%; height: auto; background: #FFFFFF; }
+    svg text { font-family: Helvetica, Arial, sans-serif; fill: #333333; font-size: 13px; user-select: none; }
+
+    .table-wrap { overflow-x: auto; }
+    table.xover-table {
+      width: 100%; border-collapse: collapse; font-size: 12.5px; color: #333333;
+    }
+    table.xover-table th {
+      text-align: left; padding: 8px 10px; border-bottom: 1.5px solid #8A8A8A;
+      font-weight: 700; color: #333333; white-space: nowrap;
+    }
+    table.xover-table th.num, table.xover-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    table.xover-table td { padding: 6px 10px; border-bottom: 1px solid #E5E5E5; }
+    table.xover-table tr.regime-sep td { border-top: 1.5px solid #D4D4D4; }
+    .muted { color: #8A8A8A; }
+    .hit-fast { color: #15437D; font-weight: 700; }
+
+    .tooltip-box {
+      pointer-events: none; position: fixed; z-index: 50; display: none;
+      background: #FFFFFF; color: #333333; border: 1px solid #8A8A8A;
+      border-radius: 4px; padding: 6px 10px; font-size: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+  </style>
+</head>
+<body>
+  <nav class="site-nav">
+    <div class="site-nav-inner">
+      <a class="site-nav-brand" href="../../../index.html">Bloom Energy (NYSE: BE) · Multi-Model Valuation</a>
+      <div class="site-nav-links">
+        <a class="nav-pill" href="../../../compare/index.html">Compare All 3</a>
+        <a class="nav-pill" href="./index.html">Gemini (v3.1)</a>
+        <a class="nav-pill active" href="./crossovers.html">GW Crossovers</a>
+        <a class="nav-pill disabled" href="../../../compare/index.html#status">Claude (Pending)</a>
+        <a class="nav-pill disabled" href="../../../compare/index.html#status">ChatGPT (Pending)</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Bloom Energy (NYSE: BE) — Cost &amp; LCOE vs. Cumulative Deployment (GW)</div>
+        <div class="page-sub">
+          Non-circular Wright’s Law analysis (zero calendar deployment assumptions) · Q<sub>0</sub> = 3.15 GW (end-2026E) · Pure Generator-vs-Generator (No BESS) · 15-Year PPA · 10% WACC · 90% CF · 2026 Real USD
+        </div>
+      </div>
+      <div class="controls-bar">
+        <div class="ctrl-group">
+          <span class="ctrl-label">X-Axis:</span>
+          <button class="ctrl-btn" data-g="scale" data-v="log2" data-active="true">Log₂ Doublings (3.2–202 GW)</button>
+          <button class="ctrl-btn" data-g="scale" data-v="linear" data-active="false">Linear (0–100 GW)</button>
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-label">Gas (HHV):</span>
+          <button class="ctrl-btn" data-g="gas" data-v="3.0" data-active="false">$3.00</button>
+          <button class="ctrl-btn" data-g="gas" data-v="3.5" data-active="false">$3.50</button>
+          <button class="ctrl-btn" data-g="gas" data-v="4.5" data-active="true">$4.50</button>
+          <button class="ctrl-btn" data-g="gas" data-v="8.0" data-active="false">$8.00</button>
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-label">Bloom Pricing:</span>
+          <button class="ctrl-btn" data-g="gm" data-v="0.35" data-active="true">35% Prod GM</button>
+          <button class="ctrl-btn" data-g="gm" data-v="0.379" data-active="false">37.9% GM (Q3 ’26)</button>
+          <button class="ctrl-btn" data-g="gm" data-v="0.0" data-active="false">Cost Floor (0% GM)</button>
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-label">Policy:</span>
+          <button class="ctrl-btn" data-g="policy" data-v="both" data-active="true">Unsub + §48E (25%)</button>
+          <button class="ctrl-btn" data-g="policy" data-v="unsub" data-active="false">Unsub Only</button>
+          <button class="ctrl-btn" data-g="policy" data-v="itc" data-active="false">§48E Only</button>
+        </div>
+      </div>
+    </div>
+
+    <section>
+      <div class="sec-head">
+        <div class="chart-caption-title" id="fig1-title">Figure 1. Bloom Energy unit cost vs. cumulative gross deployment under Wright’s Law learning rates</div>
+        <div class="ctrl-group">
+          <button class="ctrl-btn" data-g="f1mode" data-v="cogs" data-active="true">Product COGS ($/kW)</button>
+          <button class="ctrl-btn" data-g="f1mode" data-v="capex" data-active="false">Installed CapEx ($/kW)</button>
+          <button class="ctrl-btn" data-g="f1mode" data-v="lcoe" data-active="false">Generator LCOE ($/MWh)</button>
+          <button class="ctrl-btn" onclick="downloadSvg('fig1', 'figure1_bloom_cost_vs_cumulative_gw.svg')">Download SVG</button>
+        </div>
+      </div>
+      <div class="fig1-box"><div id="fig1"></div></div>
+      <div id="fig1-note" class="chart-caption-note"></div>
+    </section>
+
+    <section>
+      <div class="sec-head">
+        <div class="chart-caption-title">Figure 2. Generator LCOE crossovers vs. cumulative deployment (GW): Bloom learning rates vs. OCGT, On-Site CCGT, and ICE</div>
+      </div>
+      <div id="fig2-grid"></div>
+      <div id="fig2-legend" class="legend-row"></div>
+      <div id="fig2-note" class="chart-caption-note"></div>
+    </section>
+
+    <section>
+      <div class="sec-head">
+        <div class="chart-caption-title">Figure 3. Installed generator CapEx crossovers vs. cumulative deployment (GW): Bloom learning rates vs. OCGT, On-Site CCGT, and ICE</div>
+      </div>
+      <div id="fig3-grid"></div>
+      <div id="fig3-legend" class="legend-row"></div>
+      <div id="fig3-note" class="chart-caption-note"></div>
+    </section>
+
+    <section>
+      <div class="sec-head">
+        <div class="chart-caption-title">Table 1. Cumulative gross deployment (GW) required for Bloom Energy to reach cost parity</div>
+      </div>
+      <div class="table-wrap">
+        <table class="xover-table" id="xover-table"></table>
+      </div>
+      <div id="table-note" class="chart-caption-note"></div>
+    </section>
+  </div>
+
+  <div id="tooltip" class="tooltip-box"></div>
+
+  <script>
+    const C = {
+      red:       "#E34948",
+      blue:      "#2A78D6",
+      amber:     "#EDA100",
+      teal:      "#1BAF7A",
+      indigo:    "#4A3AA7",
+      grey:      "#9A9A9A",
+      ref:       "#52514E",
+      grid:      "#E5E5E5",
+      axis:      "#8A8A8A",
+      text:      "#333333",
+      blueLight: "#8CB8ED",
+      blueMid:   "#2A78D6",
+      blueDark:  "#15437D"
+    };
+
+    const Q0 = 3.15, SC0 = 600.1255, BC0 = 1543.1799;
+    const BLOOM_EPC = 1350.0, BLOOM_DEV = 400.0, BLOOM_N1 = 0.05, BLOOM_HR = 6415.0;
+    const WACC = 0.10, TENOR = 15, HRS = 8760 * 0.90, MWH = HRS / 1000.0;
+    const CRF15 = (WACC * Math.pow(1 + WACC, TENOR)) / (Math.pow(1 + WACC, TENOR) - 1);
+
+    const LR_ROWS = [
+      { id: "High_LR", short: "High LR",   label: "High LR (26% Stack / 15% BoP; 17.7% blended)",   s: 0.26, b: 0.15, life: 7, rampCol: C.blueDark },
+      { id: "Med_LR",  short: "Medium LR", label: "Medium LR (20% Stack / 11% BoP; 13.3% blended)", s: 0.20, b: 0.11, life: 6, rampCol: C.blueMid },
+      { id: "Low_LR",  short: "Low LR",    label: "Low LR (14% Stack / 6% BoP; 8.1% blended)",      s: 0.14, b: 0.06, life: 5, rampCol: C.blueLight }
+    ];
+
+    const COMP_COLS = [
+      { key: "high", title: "Turbine/ICE stay same (High)" },
+      { key: "med",  title: "Turbine/ICE decrease somewhat (Med)" },
+      { key: "low",  title: "Turbine/ICE fall to baseline (Low)" }
+    ];
+
+    const COMPS = [
+      { id: "OCGT", lbl: "OCGT (Aero)",  base: { low: 1767, med: 2083.5, high: 2400 }, n1: 0.15, dev: 350, hr: 9447, fom: 30.00, vom: 14.00, col: C.red },
+      { id: "CCGT", lbl: "On-Site CCGT", base: { low: 2350, med: 2850.0, high: 3350 }, n1: 0.10, dev: 400, hr: 7000, fom: 25.00, vom: 4.50,  col: C.indigo },
+      { id: "ICE",  lbl: "Engine (ICE)", base: { low: 2145, med: 2322.5, high: 2500 }, n1: 0.10, dev: 300, hr: 8100, fom: 44.65, vom: 7.23,  col: C.amber }
+    ];
+
+    const wr = (c0, q, lr) => c0 * Math.pow(q / Q0, Math.log(1 - lr) / Math.log(2));
+
+    function bloomAtQ(lrCfg, q, gas, gm, itcRate) {
+      const s = wr(SC0, q, lrCfg.s);
+      const b = wr(BC0, q, lrCfg.b);
+      const cogs = s + b;
+      const asp = cogs / (1 - gm);
+      const capexGross = (asp + BLOOM_EPC) * (1 + BLOOM_N1) + BLOOM_DEV;
+      const capexNet = capexGross * (1 - itcRate);
+
+      let pv = 0;
+      for (let t = lrCfg.life; t < TENOR; t += lrCfg.life) {
+        const sp = (s + 60.0) / 0.72;
+        pv += sp / Math.pow(1 + WACC, t);
+        if (t + lrCfg.life > TENOR) {
+          pv -= sp * ((t + lrCfg.life - TENOR) / lrCfg.life) / Math.pow(1 + WACC, TENOR);
+        }
+      }
+      const omAnn = 45.0 * (1 + BLOOM_N1) + pv * CRF15;
+      const lCap = (capexNet * CRF15) / MWH;
+      const lFuel = ((BLOOM_HR / 1e6) * gas * HRS) / MWH;
+      const lOM = omAnn / MWH;
+      return { q, s, b, cogs, asp, capex: capexNet, lCap, lFuel, lOM, lcoe: lCap + lFuel + lOM };
+    }
+
+    function compVal(c, reg, gas) {
+      const capex = c.base[reg] * (1 + c.n1) + c.dev;
+      const lCap = (capex * CRF15) / MWH;
+      const lFuel = ((c.hr / 1e6) * gas * HRS) / MWH;
+      const lOM = (c.fom * (1 + c.n1) + c.vom * MWH) / MWH;
+      return { capex, lCap, lFuel, lOM, lcoe: lCap + lFuel + lOM };
+    }
+
+    function solveCrossoverGW(lrCfg, target, metric, gas, gm, itcRate) {
+      const valAt = q => {
+        const r = bloomAtQ(lrCfg, q, gas, gm, itcRate);
+        return metric === "lcoe" ? r.lcoe : r.capex;
+      };
+      if (valAt(Q0) <= target) return { status: "now", q: Q0 };
+      const qMax = 5000;
+      if (valAt(qMax) > target) return { status: "never", q: Infinity };
+      let lo = Q0, hi = qMax;
+      for (let i = 0; i < 60; i++) {
+        const mid = 0.5 * (lo + hi);
+        if (valAt(mid) <= target) hi = mid; else lo = mid;
+      }
+      return { status: "hit", q: hi };
+    }
+
+    const state = { scale: "log2", gas: 4.5, gm: 0.35, policy: "both", f1mode: "cogs" };
+    const NS = "http://www.w3.org/2000/svg";
+    const el = (t, a = {}, tx = null) => {
+      const n = document.createElementNS(NS, t);
+      for (const [k, v] of Object.entries(a)) n.setAttribute(k, v);
+      if (tx !== null) n.textContent = tx;
+      return n;
+    };
+    const fmtNum = v => Math.round(v).toLocaleString("en-US");
+    const unitFlushX = (ml, maxTick) => Math.max(4, ml - 8 - fmtNum(maxTick).length * 7.2);
+
+    const tip = document.getElementById("tooltip");
+    function showTip(e, html) {
+      tip.innerHTML = html;
+      tip.style.display = "block";
+      tip.style.left = Math.min(window.innerWidth - 310, e.clientX + 14) + "px";
+      tip.style.top = Math.max(10, e.clientY - 28) + "px";
+    }
+    function hideTip() { tip.style.display = "none"; }
+
+    function downloadSvg(containerId, filename) {
+      const svgNode = document.querySelector(`#${containerId} svg`);
+      if (!svgNode) return;
+      const clone = svgNode.cloneNode(true);
+      clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+      clone.style.background = "#FFFFFF";
+      const styleEl = document.createElementNS(NS, "style");
+      styleEl.textContent = "text { font-family: Helvetica, Arial, sans-serif; font-size: 13px; fill: #333333; }";
+      clone.insertBefore(styleEl, clone.firstChild);
+      const blob = new Blob([new XMLSerializer().serializeToString(clone)], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function getXConfig(mLeft, iw) {
+      if (state.scale === "log2") {
+        const qMin = Q0;
+        const xS = q => mLeft + (Math.log2(q / qMin) / 6) * iw;
+        const ticks = [0, 1, 2, 3, 4, 5, 6].map(d => {
+          const q = qMin * Math.pow(2, d);
+          return { q, lbl: q < 20 ? q.toFixed(1) : String(Math.round(q)) };
+        });
+        const sampleQs = [];
+        for (let i = 0; i <= 48; i++) sampleQs.push(qMin * Math.pow(2, (i / 48) * 6));
+        return { xS, ticks, sampleQs, xTitle: "Cumulative gross deployment, GW (log₂ doubling scale)" };
+      } else {
+        const qMin = 0, qMax = 100;
+        const xS = q => mLeft + ((q - qMin) / (qMax - qMin)) * iw;
+        const ticks = [0, 25, 50, 75, 100].map(q => ({ q, lbl: String(q) }));
+        const sampleQs = [Q0];
+        for (let q = 5; q <= 100; q += 2.5) sampleQs.push(q);
+        return { xS, ticks, sampleQs, xTitle: "Cumulative gross deployment (GW)" };
+      }
+    }
+
+    function drawLegendSvg(svg, items, yPos, centerX) {
+      const gap = 18;
+      const widths = items.map(it => 20 + it.label.length * 6.5);
+      const totalW = widths.reduce((a, b) => a + b, 0) + gap * (items.length - 1);
+      let x = centerX - totalW / 2;
+      items.forEach((it, idx) => {
+        svg.appendChild(el("line", { x1: x, x2: x + 15, y1: yPos - 4, y2: yPos - 4, stroke: it.color, "stroke-width": 2, "stroke-dasharray": it.dash || "" }));
+        svg.appendChild(el("text", { x: x + 20, y: yPos, fill: C.text }, it.label));
+        x += widths[idx] + gap;
+      });
+    }
+
+    function renderFig1() {
+      const mode = state.f1mode, gas = state.gas, gm = state.gm;
+      const titles = {
+        cogs:  "Figure 1. Bloom Energy GAAP product COGS vs. cumulative gross deployment, 3.2–202 GW",
+        capex: "Figure 1. Bloom Energy installed generator CapEx vs. cumulative gross deployment (unsubsidized)",
+        lcoe:  "Figure 1. Bloom Energy generator LCOE vs. cumulative gross deployment (unsubsidized)"
+      };
+      document.getElementById("fig1-title").textContent = titles[mode];
+
+      const W = 700, H = 370, pad = { t: 32, r: 74, b: 84, l: 62 };
+      const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+      const xc = getXConfig(pad.l, iw);
+
+      const maxV = mode === "cogs" ? 2500 : (mode === "capex" ? 6000 : (gas >= 7 ? 175 : 150));
+      const ticks = mode === "cogs"
+        ? [0, 500, 1000, 1500, 2000, 2500]
+        : (mode === "capex" ? [0, 1500, 3000, 4500, 6000] : [0, 50, 100, 150]);
+      const unit = mode === "lcoe" ? "$/MWh" : "$/kW";
+      const yS = v => pad.t + ih - (v / maxV) * ih;
+      const svg = el("svg", { viewBox: `0 0 ${W} ${H}` });
+
+      svg.appendChild(el("text", { x: unitFlushX(pad.l, ticks[ticks.length - 1]), y: pad.t - 12, "text-anchor": "start", fill: C.text }, unit));
+      ticks.forEach(v => {
+        const yy = yS(v);
+        svg.appendChild(el("line", { x1: pad.l, x2: W - pad.r, y1: yy, y2: yy, stroke: v === 0 ? C.axis : C.grid, "stroke-width": 1 }));
+        svg.appendChild(el("text", { x: pad.l - 8, y: yy + 4, "text-anchor": "end", fill: C.text }, fmtNum(v)));
+      });
+
+      xc.ticks.forEach(tk => {
+        const xx = xc.xS(tk.q);
+        svg.appendChild(el("line", { x1: xx, x2: xx, y1: yS(0), y2: yS(0) + 5, stroke: C.axis, "stroke-width": 1 }));
+        svg.appendChild(el("text", { x: xx, y: yS(0) + 20, "text-anchor": "middle", fill: C.text }, tk.lbl));
+      });
+
+      const getVal = r => mode === "cogs" ? r.cogs : (mode === "capex" ? r.capex : r.lcoe);
+
+      [LR_ROWS[2], LR_ROWS[1], LR_ROWS[0]].forEach(lr => {
+        const pts = xc.sampleQs.map(q => bloomAtQ(lr, q, gas, gm, 0));
+        const d = pts.map((p, i) => `${i === 0 ? "M" : "L"}${xc.xS(p.q).toFixed(1)},${yS(getVal(p)).toFixed(1)}`).join(" ");
+        svg.appendChild(el("path", { d, fill: "none", stroke: lr.rampCol, "stroke-width": 2 }));
+
+        const last = pts[pts.length - 1];
+        const endLbl = mode === "lcoe" ? `$${getVal(last).toFixed(1)}` : `$${fmtNum(getVal(last))}`;
+        svg.appendChild(el("text", { x: xc.xS(last.q) + 6, y: yS(getVal(last)) + 4, fill: lr.rampCol }, endLbl));
+
+        const hoverQs = state.scale === "log2"
+          ? [3.15, 6.3, 12.6, 25.2, 50.4, 100.8, 201.6]
+          : [3.15, 10, 25, 50, 75, 100];
+        hoverQs.forEach(q => {
+          const r = bloomAtQ(lr, q, gas, gm, 0);
+          const hit = el("circle", { cx: xc.xS(q), cy: yS(getVal(r)), r: 7, fill: "transparent", style: "cursor:pointer" });
+          const dbl = Math.log2(q / Q0).toFixed(1);
+          hit.addEventListener("mousemove", e => showTip(e,
+            `<b>${lr.short} at ${q.toFixed(1)} GW (${dbl} doublings)</b><br/>` +
+            `Product COGS: $${fmtNum(r.cogs)}/kW (Stack $${fmtNum(r.s)} + BoP $${fmtNum(r.b)})<br/>` +
+            `Installed CapEx (${(gm * 100).toFixed(1)}% GM): $${fmtNum(r.capex)}/kW<br/>` +
+            `Unsub LCOE ($${gas.toFixed(2)} gas): $${r.lcoe.toFixed(1)}/MWh`
+          ));
+          hit.addEventListener("mouseleave", hideTip);
+          svg.appendChild(hit);
+        });
+      });
+
+      svg.appendChild(el("text", { x: pad.l + iw / 2, y: yS(0) + 42, "text-anchor": "middle", fill: C.text }, xc.xTitle));
+      drawLegendSvg(svg, [
+        { label: "Low LR (8.1% blended)",    color: C.blueLight },
+        { label: "Medium LR (13.3% blended)", color: C.blueMid },
+        { label: "High LR (17.7% blended)",   color: C.blueDark }
+      ], H - 14, W / 2);
+
+      const box = document.getElementById("fig1");
+      box.innerHTML = "";
+      box.appendChild(svg);
+
+      document.getElementById("fig1-note").textContent =
+        `Source: Split Stack + BoP Wright’s Law anchored strictly to Q3 2026 GAAP Product COGS ($2,143/kW = $600 Stack + $1,543 BoP at Q0 = 3.15 GW gross cumulative), ` +
+        `plus BNEF-aligned $1,350/kW site BoP, 5% N+1, and $400/kW development (no BESS). Stack replacement O&M is evaluated at steady-state scale Q (zero calendar deployment assumptions).`;
+    }
+
+    function renderMatrix(metric, gridId, legendId, noteId) {
+      const gas = state.gas, gm = state.gm, policy = state.policy;
+      const maxV = metric === "lcoe" ? (gas >= 7 ? 175 : 150) : 6000;
+      const ticks = metric === "lcoe" ? [0, 50, 100, 150] : [0, 1500, 3000, 4500, 6000];
+      const unit = metric === "lcoe" ? "$/MWh" : "$/kW";
+      const fmtVal = v => metric === "lcoe" ? `$${v.toFixed(1)}/MWh` : `$${fmtNum(v)}/kW`;
+
+      const root = document.getElementById(gridId);
+      root.innerHTML = "";
+
+      LR_ROWS.forEach(row => {
+        const rowDiv = document.createElement("div");
+        rowDiv.className = "matrix-row";
+        const rowLbl = document.createElement("div");
+        rowLbl.className = "row-header";
+        rowLbl.textContent = row.label;
+        rowDiv.appendChild(rowLbl);
+
+        const grid3 = document.createElement("div");
+        grid3.className = "grid-3";
+
+        COMP_COLS.forEach(col => {
+          const wrap = document.createElement("div");
+          const sub = document.createElement("div");
+          sub.className = "panel-title";
+          sub.textContent = `${row.short} × ${col.title}`;
+          wrap.appendChild(sub);
+
+          const W = 360, H = 235, pad = { t: 26, r: 16, b: 42, l: 52 };
+          const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+          const xc = getXConfig(pad.l, iw);
+          const yS = v => pad.t + ih - (v / maxV) * ih;
+          const svg = el("svg", { viewBox: `0 0 ${W} ${H}` });
+
+          svg.appendChild(el("text", { x: unitFlushX(pad.l, ticks[ticks.length - 1]), y: pad.t - 10, "text-anchor": "start", fill: C.text }, unit));
+          ticks.forEach(v => {
+            const yy = yS(v);
+            svg.appendChild(el("line", { x1: pad.l, x2: W - pad.r, y1: yy, y2: yy, stroke: v === 0 ? C.axis : C.grid, "stroke-width": 1 }));
+            svg.appendChild(el("text", { x: pad.l - 7, y: yy + 4, "text-anchor": "end", fill: C.text }, fmtNum(v)));
+          });
+
+          const showTicks = state.scale === "log2"
+            ? [xc.ticks[0], xc.ticks[2], xc.ticks[4], xc.ticks[6]]
+            : xc.ticks;
+          showTicks.forEach(tk => {
+            const xx = xc.xS(tk.q);
+            svg.appendChild(el("line", { x1: xx, x2: xx, y1: yS(0), y2: yS(0) + 5, stroke: C.axis, "stroke-width": 1 }));
+            svg.appendChild(el("text", { x: xx, y: yS(0) + 19, "text-anchor": "middle", fill: C.text }, tk.lbl));
+          });
+
+          const cVals = COMPS.map(c => {
+            const cv = compVal(c, col.key, gas);
+            return { ...c, v: metric === "lcoe" ? cv.lcoe : cv.capex };
+          });
+          cVals.forEach(c => {
+            svg.appendChild(el("line", { x1: pad.l, x2: W - pad.r, y1: yS(c.v), y2: yS(c.v), stroke: c.col, "stroke-width": 2 }));
+          });
+
+          const hoverQs = state.scale === "log2"
+            ? [3.15, 6.3, 12.6, 25.2, 50.4, 100.8, 201.6]
+            : [3.15, 10, 25, 50, 75, 100];
+
+          if (policy !== "itc") {
+            const pts = xc.sampleQs.map(q => {
+              const r = bloomAtQ(row, q, gas, gm, 0);
+              return { q, v: metric === "lcoe" ? r.lcoe : r.capex };
+            });
+            svg.appendChild(el("path", {
+              d: pts.map((p, i) => `${i === 0 ? "M" : "L"}${xc.xS(p.q).toFixed(1)},${yS(p.v).toFixed(1)}`).join(" "),
+              fill: "none", stroke: C.blue, "stroke-width": 2
+            }));
+            hoverQs.forEach(q => {
+              const r = bloomAtQ(row, q, gas, gm, 0);
+              const v = metric === "lcoe" ? r.lcoe : r.capex;
+              const hit = el("circle", { cx: xc.xS(q), cy: yS(v), r: 6, fill: "transparent", style: "cursor:pointer" });
+              hit.addEventListener("mousemove", e => showTip(e,
+                `<b>${row.short} × ${col.title} · ${q.toFixed(1)} GW</b><br/>` +
+                `Bloom Unsub: <b>${fmtVal(v)}</b><br/>` +
+                `OCGT ${fmtVal(cVals[0].v)} | CCGT ${fmtVal(cVals[1].v)} | ICE ${fmtVal(cVals[2].v)}`
+              ));
+              hit.addEventListener("mouseleave", hideTip);
+              svg.appendChild(hit);
+            });
+          }
+
+          if (policy !== "unsub") {
+            const pts = xc.sampleQs.map(q => {
+              const r = bloomAtQ(row, q, gas, gm, 0.25);
+              return { q, v: metric === "lcoe" ? r.lcoe : r.capex };
+            });
+            svg.appendChild(el("path", {
+              d: pts.map((p, i) => `${i === 0 ? "M" : "L"}${xc.xS(p.q).toFixed(1)},${yS(p.v).toFixed(1)}`).join(" "),
+              fill: "none", stroke: C.blue, "stroke-width": 2, "stroke-dasharray": "5,4"
+            }));
+            hoverQs.forEach(q => {
+              const r = bloomAtQ(row, q, gas, gm, 0.25);
+              const v = metric === "lcoe" ? r.lcoe : r.capex;
+              const hit = el("circle", { cx: xc.xS(q), cy: yS(v), r: 6, fill: "transparent", style: "cursor:pointer" });
+              hit.addEventListener("mousemove", e => showTip(e,
+                `<b>${row.short} × ${col.title} · ${q.toFixed(1)} GW</b><br/>` +
+                `Bloom §48E (25% net): <b>${fmtVal(v)}</b><br/>` +
+                `OCGT ${fmtVal(cVals[0].v)} | CCGT ${fmtVal(cVals[1].v)} | ICE ${fmtVal(cVals[2].v)}`
+              ));
+              hit.addEventListener("mouseleave", hideTip);
+              svg.appendChild(hit);
+            });
+          }
+
+          svg.appendChild(el("text", { x: pad.l + iw / 2, y: H - 5, "text-anchor": "middle", fill: C.text },
+            state.scale === "log2" ? "Cumulative GW (log₂)" : "Cumulative GW"
+          ));
+          wrap.appendChild(svg);
+          grid3.appendChild(wrap);
+        });
+
+        rowDiv.appendChild(grid3);
+        root.appendChild(rowDiv);
+      });
+
+      const legItems = [
+        ...(policy !== "itc"   ? [{ lbl: "Bloom SOFC (Unsubsidized)", col: C.blue, dash: false }] : []),
+        ...(policy !== "unsub" ? [{ lbl: "Bloom SOFC (US §48E 25% ITC)", col: C.blue, dash: true }] : []),
+        { lbl: "OCGT (Aero)",  col: C.red,    dash: false },
+        { lbl: "On-Site CCGT", col: C.indigo, dash: false },
+        { lbl: "Engine (ICE)", col: C.amber,  dash: false }
+      ];
+      document.getElementById(legendId).innerHTML = legItems.map(it =>
+        `<span class="legend-item"><span class="swatch-ln ${it.dash ? "dashed" : ""}" style="border-color:${it.col}"></span><span>${it.lbl}</span></span>`
+      ).join("");
+
+      document.getElementById(noteId).textContent =
+        `Sources: Bloom Energy 10-K/10-Q filings, EIA/Sargent & Lundy, GridLab/EFG, and BNEF generator-only benchmarks (no BESS). ` +
+        `Evaluated at $${gas.toFixed(2)}/MMBtu gas (HHV), ${(gm * 100).toFixed(1)}% Bloom Product GM, 15-year PPA, 10% WACC, 90% CF. ` +
+        `The US §48E curve shows 25% net effective ITC assuming cumulative scale Q is reached before the statutory 2034 step-down.`;
+    }
+
+    function fmtXover(res) {
+      if (res.status === "now") return `<span class="hit-fast">≤ 3.2 GW</span>`;
+      if (res.status === "never" || res.q > 1000) return `<span class="muted">&gt; 1,000 GW</span>`;
+      const dbl = Math.log2(res.q / Q0);
+      const qStr = res.q < 20 ? res.q.toFixed(1) : fmtNum(res.q);
+      const cls = res.q <= 35 ? "hit-fast" : "";
+      return `<span class="${cls}">${qStr} GW</span> <span class="muted">(${dbl.toFixed(1)}×)</span>`;
+    }
+
+    function renderTable() {
+      const gas = state.gas, gm = state.gm;
+      const tbl = document.getElementById("xover-table");
+      const head = `
+        <thead>
+          <tr>
+            <th>Competitor Regime</th>
+            <th>Rival Generator</th>
+            <th class="num">Rival LCOE</th>
+            <th class="num">LCOE Parity — High LR</th>
+            <th class="num">LCOE Parity — Med LR</th>
+            <th class="num">LCOE Parity — Low LR</th>
+            <th class="num">Med LR w/ §48E</th>
+            <th class="num">CapEx Parity — Med LR</th>
+          </tr>
+        </thead>
+      `;
+      let body = "";
+      COMP_COLS.forEach((col, ci) => {
+        COMPS.forEach((c, ri) => {
+          const cv = compVal(c, col.key, gas);
+          const lHi = solveCrossoverGW(LR_ROWS[0], cv.lcoe, "lcoe", gas, gm, 0);
+          const lMe = solveCrossoverGW(LR_ROWS[1], cv.lcoe, "lcoe", gas, gm, 0);
+          const lLo = solveCrossoverGW(LR_ROWS[2], cv.lcoe, "lcoe", gas, gm, 0);
+          const lItc = solveCrossoverGW(LR_ROWS[1], cv.lcoe, "lcoe", gas, gm, 0.25);
+          const cMe = solveCrossoverGW(LR_ROWS[1], cv.capex, "capex", gas, gm, 0);
+          const sep = (ci > 0 && ri === 0) ? "regime-sep" : "";
+          body += `
+            <tr class="${sep}">
+              <td>${ri === 0 ? `<b>${col.title}</b>` : ""}</td>
+              <td>${c.lbl}</td>
+              <td class="num">$${cv.lcoe.toFixed(1)}/MWh</td>
+              <td class="num">${fmtXover(lHi)}</td>
+              <td class="num">${fmtXover(lMe)}</td>
+              <td class="num">${fmtXover(lLo)}</td>
+              <td class="num">${fmtXover(lItc)}</td>
+              <td class="num">${fmtXover(cMe)}</td>
+            </tr>
+          `;
+        });
+      });
+      tbl.innerHTML = head + `<tbody>${body}</tbody>`;
+      document.getElementById("table-note").textContent =
+        `Numbers in parentheses show cumulative doublings required from end-2026E Q0 = 3.15 GW (e.g., 3.5× = 36 GW; 5.0× = 101 GW). Bold blue entries denote parity reachable within ≤ 35 GW cumulative deployment.`;
+    }
+
+    function renderAll() {
+      renderFig1();
+      renderMatrix("lcoe", "fig2-grid", "fig2-legend", "fig2-note");
+      renderMatrix("capex", "fig3-grid", "fig3-legend", "fig3-note");
+      renderTable();
+    }
+
+    document.querySelectorAll(".ctrl-btn[data-g]").forEach(btn => btn.addEventListener("click", () => {
+      const g = btn.dataset.g, v = btn.dataset.v;
+      document.querySelectorAll(`.ctrl-btn[data-g="${g}"]`).forEach(b => b.dataset.active = "false");
+      btn.dataset.active = "true";
+      state[g] = (g === "gas" || g === "gm") ? parseFloat(v) : v;
+      renderAll();
+    }));
+
+    renderAll();
+  </script>
+</body>
+</html>
