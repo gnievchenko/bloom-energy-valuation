@@ -120,7 +120,7 @@
       <div>
         <div class="page-title">Bloom Energy (NYSE: BE) — Cost &amp; LCOE vs. Cumulative Deployment (GW)</div>
         <div class="page-sub">
-          Non-circular Wright’s Law analysis anchored to Bloom’s empirical 26.3% Real 2026 USD learning rate (95% CI: 22.7%–29.8%) · Q<sub>0</sub> = 3.20 GW (end-2026E) · Pure Generator-vs-Generator (No BESS) · 15-Year PPA · 10% WACC · 90% CF
+          Non-circular Wright’s Law analysis at Bloom’s empirical 26.3% Real 2026 USD learning rate · Q<sub>0</sub> = 3.20 GW (end-2026E) · Pure Generator-vs-Generator (No BESS) · 15-Year PPA · 10% WACC · 90% CF
         </div>
       </div>
       <div class="controls-bar">
@@ -167,7 +167,7 @@
 
     <section>
       <div class="sec-head">
-        <div class="chart-caption-title">Figure 2. Generator LCOE crossovers vs. cumulative deployment (GW): Bloom learning rates vs. OCGT, On-Site CCGT, and ICE</div>
+        <div class="chart-caption-title">Figure 2. Generator LCOE crossovers vs. cumulative deployment (26.3% empirical LR): Bloom SOFC vs. OCGT, On-Site CCGT, and ICE</div>
       </div>
       <div id="fig2-grid"></div>
       <div id="fig2-legend" class="legend-row"></div>
@@ -176,7 +176,7 @@
 
     <section>
       <div class="sec-head">
-        <div class="chart-caption-title">Figure 3. Installed generator CapEx crossovers vs. cumulative deployment (GW): Bloom learning rates vs. OCGT, On-Site CCGT, and ICE</div>
+        <div class="chart-caption-title">Figure 3. Installed generator CapEx crossovers vs. cumulative deployment (26.3% empirical LR): Bloom SOFC vs. OCGT, On-Site CCGT, and ICE</div>
       </div>
       <div id="fig3-grid"></div>
       <div id="fig3-legend" class="legend-row"></div>
@@ -219,11 +219,7 @@
     const WACC = 0.10, TENOR = 15, HRS = 8760 * 0.90, MWH = HRS / 1000.0;
     const CRF15 = (WACC * Math.pow(1 + WACC, TENOR)) / (Math.pow(1 + WACC, TENOR) - 1);
 
-    const LR_ROWS = [
-      { id: "High_LR", short: "High LR (29.8%)",      label: "High LR — 29.8% (Upper 95% CI / Audited 2016–23 Pace)", lr: 0.298, life: 7, rampCol: C.blueDark },
-      { id: "Base_LR", short: "Empirical LR (26.3%)", label: "Empirical Base LR — 26.3% (FY2016–Q3 2026 OLS Fit)",    lr: 0.263, life: 6, rampCol: C.blueMid },
-      { id: "Low_LR",  short: "Low LR (22.7%)",       label: "Low LR — 22.7% (Lower 95% CI)",                           lr: 0.227, life: 6, rampCol: C.blueLight }
-    ];
+    const EMP_LR = { id: "Base_LR", short: "26.3% Empirical LR", lr: 0.263, life: 6 };
 
     const COMP_COLS = [
       { key: "high", title: "Turbine/ICE stay same (High)" },
@@ -530,114 +526,105 @@
       const root = document.getElementById(gridId);
       root.innerHTML = "";
 
-      LR_ROWS.forEach(row => {
-        const rowDiv = document.createElement("div");
-        rowDiv.className = "matrix-row";
-        const rowLbl = document.createElement("div");
-        rowLbl.className = "row-header";
-        rowLbl.textContent = row.label;
-        rowDiv.appendChild(rowLbl);
+      const row = EMP_LR;
+      const grid3 = document.createElement("div");
+      grid3.className = "grid-3";
 
-        const grid3 = document.createElement("div");
-        grid3.className = "grid-3";
+      COMP_COLS.forEach(col => {
+        const wrap = document.createElement("div");
+        const sub = document.createElement("div");
+        sub.className = "panel-title";
+        sub.textContent = col.title;
+        wrap.appendChild(sub);
 
-        COMP_COLS.forEach(col => {
-          const wrap = document.createElement("div");
-          const sub = document.createElement("div");
-          sub.className = "panel-title";
-          sub.textContent = `${row.short} × ${col.title}`;
-          wrap.appendChild(sub);
+        const W = 360, H = 250, pad = { t: 26, r: 16, b: 42, l: 52 };
+        const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+        const xc = getXConfig(pad.l, iw);
+        const yS = v => pad.t + ih - (v / maxV) * ih;
+        const svg = el("svg", { viewBox: `0 0 ${W} ${H}` });
 
-          const W = 360, H = 235, pad = { t: 26, r: 16, b: 42, l: 52 };
-          const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
-          const xc = getXConfig(pad.l, iw);
-          const yS = v => pad.t + ih - (v / maxV) * ih;
-          const svg = el("svg", { viewBox: `0 0 ${W} ${H}` });
-
-          svg.appendChild(el("text", { x: unitFlushX(pad.l, ticks[ticks.length - 1]), y: pad.t - 10, "text-anchor": "start", fill: C.text }, unit));
-          ticks.forEach(v => {
-            const yy = yS(v);
-            svg.appendChild(el("line", { x1: pad.l, x2: W - pad.r, y1: yy, y2: yy, stroke: v === 0 ? C.axis : C.grid, "stroke-width": 1 }));
-            svg.appendChild(el("text", { x: pad.l - 7, y: yy + 4, "text-anchor": "end", fill: C.text }, fmtNum(v)));
-          });
-
-          const showTicks = state.scale === "log2"
-            ? [xc.ticks[0], xc.ticks[2], xc.ticks[4], xc.ticks[6]]
-            : xc.ticks;
-          showTicks.forEach(tk => {
-            const xx = xc.xS(tk.q);
-            svg.appendChild(el("line", { x1: xx, x2: xx, y1: yS(0), y2: yS(0) + 5, stroke: C.axis, "stroke-width": 1 }));
-            svg.appendChild(el("text", { x: xx, y: yS(0) + 19, "text-anchor": "middle", fill: C.text }, tk.lbl));
-          });
-
-          const cVals = COMPS.map(c => {
-            const cv = compVal(c, col.key, gas);
-            return { ...c, v: metric === "lcoe" ? cv.lcoe : cv.capex };
-          });
-          cVals.forEach(c => {
-            svg.appendChild(el("line", { x1: pad.l, x2: W - pad.r, y1: yS(c.v), y2: yS(c.v), stroke: c.col, "stroke-width": 2 }));
-          });
-
-          const hoverQs = state.scale === "log2"
-            ? [3.2, 6.4, 12.8, 25.6, 51.2, 102.4, 204.8]
-            : [3.2, 10, 25, 50, 75, 100];
-
-          if (policy !== "itc") {
-            const pts = xc.sampleQs.map(q => {
-              const r = bloomAtQ(row, q, gas, gm, 0);
-              return { q, v: metric === "lcoe" ? r.lcoe : r.capex };
-            });
-            svg.appendChild(el("path", {
-              d: pts.map((p, i) => `${i === 0 ? "M" : "L"}${xc.xS(p.q).toFixed(1)},${yS(p.v).toFixed(1)}`).join(" "),
-              fill: "none", stroke: C.bloom, "stroke-width": 2
-            }));
-            hoverQs.forEach(q => {
-              const r = bloomAtQ(row, q, gas, gm, 0);
-              const v = metric === "lcoe" ? r.lcoe : r.capex;
-              const hit = el("circle", { cx: xc.xS(q), cy: yS(v), r: 6, fill: "transparent", style: "cursor:pointer" });
-              hit.addEventListener("mousemove", e => showTip(e,
-                `<b>${row.short} × ${col.title} · ${q.toFixed(1)} GW</b><br/>` +
-                `Bloom Unsub: <b>${fmtVal(v)}</b><br/>` +
-                `OCGT ${fmtVal(cVals[0].v)} | CCGT ${fmtVal(cVals[1].v)} | ICE ${fmtVal(cVals[2].v)}`
-              ));
-              hit.addEventListener("mouseleave", hideTip);
-              svg.appendChild(hit);
-            });
-          }
-
-          if (policy !== "unsub") {
-            const pts = xc.sampleQs.map(q => {
-              const r = bloomAtQ(row, q, gas, gm, 0.25);
-              return { q, v: metric === "lcoe" ? r.lcoe : r.capex };
-            });
-            svg.appendChild(el("path", {
-              d: pts.map((p, i) => `${i === 0 ? "M" : "L"}${xc.xS(p.q).toFixed(1)},${yS(p.v).toFixed(1)}`).join(" "),
-              fill: "none", stroke: C.bloom, "stroke-width": 2, "stroke-dasharray": "5,4"
-            }));
-            hoverQs.forEach(q => {
-              const r = bloomAtQ(row, q, gas, gm, 0.25);
-              const v = metric === "lcoe" ? r.lcoe : r.capex;
-              const hit = el("circle", { cx: xc.xS(q), cy: yS(v), r: 6, fill: "transparent", style: "cursor:pointer" });
-              hit.addEventListener("mousemove", e => showTip(e,
-                `<b>${row.short} × ${col.title} · ${q.toFixed(1)} GW</b><br/>` +
-                `Bloom §48E (25% net): <b>${fmtVal(v)}</b><br/>` +
-                `OCGT ${fmtVal(cVals[0].v)} | CCGT ${fmtVal(cVals[1].v)} | ICE ${fmtVal(cVals[2].v)}`
-              ));
-              hit.addEventListener("mouseleave", hideTip);
-              svg.appendChild(hit);
-            });
-          }
-
-          svg.appendChild(el("text", { x: pad.l + iw / 2, y: H - 5, "text-anchor": "middle", fill: C.text },
-            state.scale === "log2" ? "Cumulative GW (log₂)" : "Cumulative GW"
-          ));
-          wrap.appendChild(svg);
-          grid3.appendChild(wrap);
+        svg.appendChild(el("text", { x: unitFlushX(pad.l, ticks[ticks.length - 1]), y: pad.t - 10, "text-anchor": "start", fill: C.text }, unit));
+        ticks.forEach(v => {
+          const yy = yS(v);
+          svg.appendChild(el("line", { x1: pad.l, x2: W - pad.r, y1: yy, y2: yy, stroke: v === 0 ? C.axis : C.grid, "stroke-width": 1 }));
+          svg.appendChild(el("text", { x: pad.l - 7, y: yy + 4, "text-anchor": "end", fill: C.text }, fmtNum(v)));
         });
 
-        rowDiv.appendChild(grid3);
-        root.appendChild(rowDiv);
+        const showTicks = state.scale === "log2"
+          ? [xc.ticks[0], xc.ticks[2], xc.ticks[4], xc.ticks[6]]
+          : xc.ticks;
+        showTicks.forEach(tk => {
+          const xx = xc.xS(tk.q);
+          svg.appendChild(el("line", { x1: xx, x2: xx, y1: yS(0), y2: yS(0) + 5, stroke: C.axis, "stroke-width": 1 }));
+          svg.appendChild(el("text", { x: xx, y: yS(0) + 19, "text-anchor": "middle", fill: C.text }, tk.lbl));
+        });
+
+        const cVals = COMPS.map(c => {
+          const cv = compVal(c, col.key, gas);
+          return { ...c, v: metric === "lcoe" ? cv.lcoe : cv.capex };
+        });
+        cVals.forEach(c => {
+          svg.appendChild(el("line", { x1: pad.l, x2: W - pad.r, y1: yS(c.v), y2: yS(c.v), stroke: c.col, "stroke-width": 2 }));
+        });
+
+        const hoverQs = state.scale === "log2"
+          ? [3.2, 6.4, 12.8, 25.6, 51.2, 102.4, 204.8]
+          : [3.2, 10, 25, 50, 75, 100];
+
+        if (policy !== "itc") {
+          const pts = xc.sampleQs.map(q => {
+            const r = bloomAtQ(row, q, gas, gm, 0);
+            return { q, v: metric === "lcoe" ? r.lcoe : r.capex };
+          });
+          svg.appendChild(el("path", {
+            d: pts.map((p, i) => `${i === 0 ? "M" : "L"}${xc.xS(p.q).toFixed(1)},${yS(p.v).toFixed(1)}`).join(" "),
+            fill: "none", stroke: C.bloom, "stroke-width": 2
+          }));
+          hoverQs.forEach(q => {
+            const r = bloomAtQ(row, q, gas, gm, 0);
+            const v = metric === "lcoe" ? r.lcoe : r.capex;
+            const hit = el("circle", { cx: xc.xS(q), cy: yS(v), r: 6, fill: "transparent", style: "cursor:pointer" });
+            hit.addEventListener("mousemove", e => showTip(e,
+              `<b>${col.title} · ${q.toFixed(1)} GW</b><br/>` +
+              `Bloom Unsub (26.3% LR): <b>${fmtVal(v)}</b><br/>` +
+              `OCGT ${fmtVal(cVals[0].v)} | CCGT ${fmtVal(cVals[1].v)} | ICE ${fmtVal(cVals[2].v)}`
+            ));
+            hit.addEventListener("mouseleave", hideTip);
+            svg.appendChild(hit);
+          });
+        }
+
+        if (policy !== "unsub") {
+          const pts = xc.sampleQs.map(q => {
+            const r = bloomAtQ(row, q, gas, gm, 0.25);
+            return { q, v: metric === "lcoe" ? r.lcoe : r.capex };
+          });
+          svg.appendChild(el("path", {
+            d: pts.map((p, i) => `${i === 0 ? "M" : "L"}${xc.xS(p.q).toFixed(1)},${yS(p.v).toFixed(1)}`).join(" "),
+            fill: "none", stroke: C.bloom, "stroke-width": 2, "stroke-dasharray": "5,4"
+          }));
+          hoverQs.forEach(q => {
+            const r = bloomAtQ(row, q, gas, gm, 0.25);
+            const v = metric === "lcoe" ? r.lcoe : r.capex;
+            const hit = el("circle", { cx: xc.xS(q), cy: yS(v), r: 6, fill: "transparent", style: "cursor:pointer" });
+            hit.addEventListener("mousemove", e => showTip(e,
+              `<b>${col.title} · ${q.toFixed(1)} GW</b><br/>` +
+              `Bloom §48E (25% net, 26.3% LR): <b>${fmtVal(v)}</b><br/>` +
+              `OCGT ${fmtVal(cVals[0].v)} | CCGT ${fmtVal(cVals[1].v)} | ICE ${fmtVal(cVals[2].v)}`
+            ));
+            hit.addEventListener("mouseleave", hideTip);
+            svg.appendChild(hit);
+          });
+        }
+
+        svg.appendChild(el("text", { x: pad.l + iw / 2, y: H - 5, "text-anchor": "middle", fill: C.text },
+          state.scale === "log2" ? "Cumulative GW (log₂)" : "Cumulative GW"
+        ));
+        wrap.appendChild(svg);
+        grid3.appendChild(wrap);
       });
+
+      root.appendChild(grid3);
 
       const legItems = [
         ...(policy !== "itc"   ? [{ lbl: "Bloom SOFC (Unsubsidized)", col: C.bloom, dash: false }] : []),
@@ -651,8 +638,8 @@
       ).join("");
 
       document.getElementById(noteId).textContent =
-        `Sources: Bloom Energy 10-K/10-Q filings, EIA/Sargent & Lundy, GridLab/EFG, and BNEF generator-only benchmarks (no BESS). ` +
-        `Evaluated at $${gas.toFixed(2)}/MMBtu gas (HHV), ${(gm * 100).toFixed(1)}% Bloom Product GM, 15-year PPA, 10% WACC, 90% CF. ` +
+        `Sources: Bloom Energy 10-K/10-Q filings (26.3% empirical Real 2026 USD learning rate from Figure 1), EIA/Sargent & Lundy, GridLab/EFG, and BNEF generator-only benchmarks (no BESS). ` +
+        `Evaluated at $${gas.toFixed(2)}/MMBtu gas (HHV), ${(gm * 100).toFixed(1)}% Bloom Product GM, flat $1,750/kW site BoP/Dev, 15-year PPA, 10% WACC, 90% CF. ` +
         `The US §48E curve shows 25% net effective ITC assuming cumulative scale Q is reached before the statutory 2034 step-down.`;
     }
 
@@ -674,11 +661,11 @@
             <th>Competitor Regime</th>
             <th>Rival Generator</th>
             <th class="num">Rival LCOE</th>
-            <th class="num">LCOE Parity — High (29.8%)</th>
-            <th class="num">LCOE Parity — Base (26.3%)</th>
-            <th class="num">LCOE Parity — Low (22.7%)</th>
-            <th class="num">26.3% LR w/ §48E</th>
-            <th class="num">CapEx Parity — 26.3% LR</th>
+            <th class="num">Unsub LCOE Parity</th>
+            <th class="num">LCOE Parity w/ §48E</th>
+            <th class="num">Rival CapEx</th>
+            <th class="num">Unsub CapEx Parity</th>
+            <th class="num">CapEx Parity w/ §48E</th>
           </tr>
         </thead>
       `;
@@ -686,29 +673,28 @@
       COMP_COLS.forEach((col, ci) => {
         COMPS.forEach((c, ri) => {
           const cv = compVal(c, col.key, gas);
-          const lHi = solveCrossoverGW(LR_ROWS[0], cv.lcoe, "lcoe", gas, gm, 0);
-          const lMe = solveCrossoverGW(LR_ROWS[1], cv.lcoe, "lcoe", gas, gm, 0);
-          const lLo = solveCrossoverGW(LR_ROWS[2], cv.lcoe, "lcoe", gas, gm, 0);
-          const lItc = solveCrossoverGW(LR_ROWS[1], cv.lcoe, "lcoe", gas, gm, 0.25);
-          const cMe = solveCrossoverGW(LR_ROWS[1], cv.capex, "capex", gas, gm, 0);
+          const lUnsub = solveCrossoverGW(EMP_LR, cv.lcoe, "lcoe", gas, gm, 0);
+          const lItc   = solveCrossoverGW(EMP_LR, cv.lcoe, "lcoe", gas, gm, 0.25);
+          const cUnsub = solveCrossoverGW(EMP_LR, cv.capex, "capex", gas, gm, 0);
+          const cItc   = solveCrossoverGW(EMP_LR, cv.capex, "capex", gas, gm, 0.25);
           const sep = (ci > 0 && ri === 0) ? "regime-sep" : "";
           body += `
             <tr class="${sep}">
               <td>${ri === 0 ? `<b>${col.title}</b>` : ""}</td>
               <td>${c.lbl}</td>
               <td class="num">$${cv.lcoe.toFixed(1)}/MWh</td>
-              <td class="num">${fmtXover(lHi)}</td>
-              <td class="num">${fmtXover(lMe)}</td>
-              <td class="num">${fmtXover(lLo)}</td>
+              <td class="num">${fmtXover(lUnsub)}</td>
               <td class="num">${fmtXover(lItc)}</td>
-              <td class="num">${fmtXover(cMe)}</td>
+              <td class="num">$${fmtNum(cv.capex)}/kW</td>
+              <td class="num">${fmtXover(cUnsub)}</td>
+              <td class="num">${fmtXover(cItc)}</td>
             </tr>
           `;
         });
       });
       tbl.innerHTML = head + `<tbody>${body}</tbody>`;
       document.getElementById("table-note").textContent =
-        `Numbers in parentheses show cumulative doublings required from end-2026E Q0 = 3.20 GW (e.g., 2.0× = 12.8 GW; 3.0× = 25.6 GW). Bold green entries denote parity reachable within ≤ 35 GW cumulative deployment.`;
+        `All parity thresholds evaluated at Bloom’s empirical 26.3% Real 2026 USD learning rate. Numbers in parentheses show cumulative doublings required from end-2026E Q0 = 3.20 GW (e.g., 2.0× = 12.8 GW; 3.0× = 25.6 GW). Bold green entries denote parity reachable within ≤ 35 GW cumulative deployment.`;
     }
 
     function renderAll() {
