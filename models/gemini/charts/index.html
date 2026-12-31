@@ -135,7 +135,7 @@
       </div>
       <div class="w-full overflow-x-auto"><div id="fig1" class="min-w-[680px]"></div></div>
       <div class="chart-caption-note">
-        Sources: Bloom Energy FY2018–FY2025 Form 10-Ks and Q3 2026 Form 10-Q (audited GAAP Product Cost of Revenue, Installation Cost of Revenue, and Product Revenue); DOE/NETL/Strategic Analysis SOFC manufacturing teardowns (Stack 28%–33% / BoP 67%–72% of Product COGS). Caveats: Bloom discontinued reporting 100 kW acceptances after FY2023; 2024 (est), 2025 (est), and Q3 26 (est) unit costs and Product ASP (dashed line) are derived using a $3,550→$3,450/kW ASP glidepath. Reported GAAP installation cost per total MW shipped fell from $1,178/kW (FY2018) to $286/kW (Q3 2026) as customers increasingly self-performed site EPC.
+        Sources: Bloom Energy FY2018–FY2025 Form 10-Ks and Q3 2026 Form 10-Q (audited GAAP Product Cost of Revenue, Installation Cost of Revenue, and Product Revenue); DOE/NETL/Strategic Analysis SOFC manufacturing teardowns (Stack 28%–33% / BoP 67%–72% of Product COGS). Caveats: Bloom discontinued reporting 100 kW acceptances after FY2023; 2024 (est), 2025 (est), and Q3 26 (est) unit costs and Product ASP are derived using a $3,550→$3,450/kW ASP glidepath. Reported GAAP installation cost per total MW shipped fell from $1,178/kW (FY2018) to $286/kW (Q3 2026) as customers increasingly self-performed site EPC.
       </div>
     </section>
 
@@ -695,7 +695,7 @@ function renderFig4() {
   // One centred legend row below the matrix, square swatches, no frame
   const legItems = [
     ...(policy !== "itc"   ? [{ lbl:"Bloom SOFC (Unsubsidized)", col:C.blue, dash:false }] : []),
-    ...(policy !== "unsub" ? [{ lbl:"Bloom SOFC (US §48E ITC, dashed)", col:C.blue, dash:true }] : []),
+    ...(policy !== "unsub" ? [{ lbl:"Bloom SOFC (US §48E ITC)", col:C.blue, dash:true }] : []),
     { lbl:"OCGT (Aero)", col:C.red, dash:false },
     { lbl:"On-Site CCGT", col:C.indigo, dash:false },
     { lbl:"Engine (ICE)", col:C.amber, dash:false }

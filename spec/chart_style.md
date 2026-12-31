@@ -7,7 +7,7 @@ These rules apply to every chart in any medium (SVG, HTML, PNG, Excel).
 - Light-grey horizontal gridlines only (`#E5E5E5`). No left, top, or right axis lines, and a thin grey baseline at 0 (`#8A8A8A`).
 - The y-axis unit label is horizontal, above the top gridline, with its left edge flush with the axis numbers. Never rotate it.
 - The x-axis title is centred below the labels in regular weight.
-- The legend is one centred row below the chart, with small square swatches and no frame. It never overlaps the axis labels.
+- The legend is one centred row below the chart, with small square swatches and no frame. It never overlaps the axis labels. If a dashed line is shown with a dashed swatch in the legend, do **not** write `(dashed)` in its label or description.
 - Text is Helvetica or Arial, about 10–11 pt, dark grey (`#333333`), with thousands separators on the y-axis.
 
 ## X-Axis
