@@ -157,9 +157,6 @@
         <div class="ctrl-group">
           <button class="ctrl-btn" data-g="eScale" data-v="loglog" data-active="true">Log–Log</button>
           <button class="ctrl-btn" data-g="eScale" data-v="linear" data-active="false">Linear</button>
-          <button class="ctrl-btn" data-g="eSeries" data-v="direct" data-active="true">Direct Unit Cost (2016–26)</button>
-          <button class="ctrl-btn" data-g="eSeries" data-v="audited" data-active="false">Audited Direct Only (2016–23)</button>
-          <button class="ctrl-btn" data-g="eSeries" data-v="gaap" data-active="false">Raw GAAP COGS (2018–26)</button>
           <button class="ctrl-btn" onclick="downloadSvg('fig0', 'figure1_bloom_empirical_wrights_law_real2026.svg')">Download SVG</button>
         </div>
       </div>
@@ -170,21 +167,7 @@
 
     <section>
       <div class="sec-head">
-        <div class="chart-caption-title" id="fig1-title">Figure 2. Bloom Energy projected unit cost vs. cumulative gross deployment under Wright’s Law learning rates</div>
-        <div class="ctrl-group">
-          <button class="ctrl-btn" data-g="f1mode" data-v="cogs" data-active="true">Product COGS ($/kW)</button>
-          <button class="ctrl-btn" data-g="f1mode" data-v="capex" data-active="false">Installed CapEx ($/kW)</button>
-          <button class="ctrl-btn" data-g="f1mode" data-v="lcoe" data-active="false">Generator LCOE ($/MWh)</button>
-          <button class="ctrl-btn" onclick="downloadSvg('fig1', 'figure2_bloom_projected_cost_vs_cumulative_gw.svg')">Download SVG</button>
-        </div>
-      </div>
-      <div class="fig1-box"><div id="fig1"></div></div>
-      <div id="fig1-note" class="chart-caption-note"></div>
-    </section>
-
-    <section>
-      <div class="sec-head">
-        <div class="chart-caption-title">Figure 3. Generator LCOE crossovers vs. cumulative deployment (GW): Bloom learning rates vs. OCGT, On-Site CCGT, and ICE</div>
+        <div class="chart-caption-title">Figure 2. Generator LCOE crossovers vs. cumulative deployment (GW): Bloom learning rates vs. OCGT, On-Site CCGT, and ICE</div>
       </div>
       <div id="fig2-grid"></div>
       <div id="fig2-legend" class="legend-row"></div>
@@ -193,7 +176,7 @@
 
     <section>
       <div class="sec-head">
-        <div class="chart-caption-title">Figure 4. Installed generator CapEx crossovers vs. cumulative deployment (GW): Bloom learning rates vs. OCGT, On-Site CCGT, and ICE</div>
+        <div class="chart-caption-title">Figure 3. Installed generator CapEx crossovers vs. cumulative deployment (GW): Bloom learning rates vs. OCGT, On-Site CCGT, and ICE</div>
       </div>
       <div id="fig3-grid"></div>
       <div id="fig3-legend" class="legend-row"></div>
@@ -342,7 +325,7 @@
     }
 
     const DIRECT_STRIP = 0.078; // Median 2018-2023 GAAP-to-Direct non-unit overhead/SBC/period cost gap (7.8%)
-    const state = { scale: "log2", gas: 4.5, gm: 0.35, policy: "both", f1mode: "cogs", eScale: "loglog", eSeries: "direct" };
+    const state = { scale: "log2", gas: 4.5, gm: 0.35, policy: "both", eScale: "loglog" };
     const NS = "http://www.w3.org/2000/svg";
     const el = (t, a = {}, tx = null) => {
       const n = document.createElementNS(NS, t);
@@ -413,27 +396,15 @@
 
     function renderEmpiricalWright() {
       const isLog = state.eScale === "loglog";
-      const mode = state.eSeries;
       const mult = d => CPI_26 / d.cpi;
 
-      const directAll = EMP_HIST.map(d => ({
+      const activePts = EMP_HIST.map(d => ({
         ...d,
         c: (d.mgmt !== null ? d.mgmt : d.gaap * (1 - DIRECT_STRIP)) * mult(d),
         nom: d.mgmt !== null ? d.mgmt : d.gaap * (1 - DIRECT_STRIP),
         src: d.mgmt !== null ? "Audited Direct Unit Cost (S-1 / 10-K)" : "GAAP COGS minus 7.8% median overhead/SBC strip (est)"
       }));
-      const directAud = directAll.filter(d => !d.est);
-      const gaapAll = EMP_HIST.filter(d => d.gaap !== null).map(d => ({
-        ...d, c: d.gaap * mult(d), nom: d.gaap,
-        src: d.est ? "GAAP Product COGS (est MW)" : "Audited GAAP Product COGS (10-K)"
-      }));
-
-      const fitDirectAll = fitWrightOLS(directAll);
-      const fitDirectAud = fitWrightOLS(directAud);
-      const fitGaapAll = fitWrightOLS(gaapAll);
-
-      const activePts = mode === "direct" ? directAll : (mode === "audited" ? directAud : gaapAll);
-      const activeFit = mode === "direct" ? fitDirectAll : (mode === "audited" ? fitDirectAud : fitGaapAll);
+      const activeFit = fitWrightOLS(activePts);
       const hasMixed = activePts.some(d => !d.est) && activePts.some(d => d.est);
 
       const W = 720, H = 405, pad = { t: 32, r: 108, b: 86, l: 64 };
@@ -512,10 +483,7 @@
         isLog ? "Cumulative gross deployment, GW (log₂ doubling scale)" : "Cumulative gross deployment (GW)"
       ));
 
-      const legLbl = mode === "direct"
-        ? "Direct unit product cost (ex-install & period overhead)"
-        : (mode === "audited" ? "Audited direct unit product cost (2016–2023)" : "GAAP Product COGS (ex-install, incl. overhead/SBC)");
-      drawLegendSvg(svg, [{ label: legLbl, color: C.blue }], H - 14, W / 2);
+      drawLegendSvg(svg, [{ label: "Direct unit product cost (ex-install & period overhead)", color: C.blue }], H - 14, W / 2);
 
       const box = document.getElementById("fig0");
       box.innerHTML = "";
@@ -538,25 +506,9 @@
               <td><b style="color:#2A78D6;">Direct Unit Product Cost (2016–23 Audited + 24–26 Overhead-Stripped)</b></td>
               <td class="num">2016–Q3 26 (n=11)</td>
               <td class="num">3.6×</td>
-              <td class="num hit-fast">${fitDirectAll.lr.toFixed(1)}%</td>
-              <td class="num">${fitDirectAll.lrLo.toFixed(1)}%–${fitDirectAll.lrHi.toFixed(1)}%</td>
-              <td class="num">${fitDirectAll.r2.toFixed(3)}</td>
-            </tr>
-            <tr>
-              <td>Audited Direct Unit Product Cost Only (S-1 / 10-K)</td>
-              <td class="num">2016–2023 (n=8)</td>
-              <td class="num">2.5×</td>
-              <td class="num">${fitDirectAud.lr.toFixed(1)}%</td>
-              <td class="num">${fitDirectAud.lrLo.toFixed(1)}%–${fitDirectAud.lrHi.toFixed(1)}%</td>
-              <td class="num">${fitDirectAud.r2.toFixed(3)}</td>
-            </tr>
-            <tr>
-              <td>Raw GAAP Product COGS / kW (incl. Unabsorbed Overhead &amp; SBC)</td>
-              <td class="num">2018–Q3 26 (n=9)</td>
-              <td class="num">2.9×</td>
-              <td class="num">${fitGaapAll.lr.toFixed(1)}%</td>
-              <td class="num">${fitGaapAll.lrLo.toFixed(1)}%–${fitGaapAll.lrHi.toFixed(1)}%</td>
-              <td class="num">${fitGaapAll.r2.toFixed(3)}</td>
+              <td class="num hit-fast">${activeFit.lr.toFixed(1)}%</td>
+              <td class="num">${activeFit.lrLo.toFixed(1)}%–${activeFit.lrHi.toFixed(1)}%</td>
+              <td class="num">${activeFit.r2.toFixed(3)}</td>
             </tr>
           </tbody>
         </table>
@@ -564,86 +516,7 @@
 
       document.getElementById("fig0-note").textContent =
         `Sources: Bloom Energy Form S-1 (297 MW cumulative deployed end-2017; FY2016–FY2017 direct unit costs of $4,519 & $3,363/kW nominal), FY2018–FY2025 Form 10-Ks, Q3 2026 Form 10-Q, and BLS CPI-U (deflated to Real 2026 USD). ` +
-        `Methodology: Bloom’s 2016–2023 direct unit product cost excludes unabsorbed factory idle-capacity period charges, inventory write-downs, warranty accruals, and SBC. Because Bloom discontinued this disclosure in FY2024 without itemizing unabsorbed overhead in footnotes, 2024 (est), 2025 (est), and Q3 26 (est) strip out the 2018–2023 median 7.8% GAAP-to-direct overhead gap (80% opacity points). Across sensitivity tests from 0% to 10.3% strip, the full 2016–Q3 2026 real learning rate stays tightly bounded between 24.5% and 26.9% (R² = 0.91–0.95).`;
-    }
-
-    function renderFig1() {
-      const mode = state.f1mode, gas = state.gas, gm = state.gm;
-      const titles = {
-        cogs:  "Figure 2. Bloom Energy projected GAAP product COGS vs. cumulative gross deployment, 3.2–205 GW",
-        capex: "Figure 2. Bloom Energy projected installed generator CapEx vs. cumulative gross deployment (unsubsidized)",
-        lcoe:  "Figure 2. Bloom Energy projected generator LCOE vs. cumulative gross deployment (unsubsidized)"
-      };
-      document.getElementById("fig1-title").textContent = titles[mode];
-
-      const W = 700, H = 370, pad = { t: 32, r: 74, b: 84, l: 62 };
-      const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
-      const xc = getXConfig(pad.l, iw);
-
-      const maxV = mode === "cogs" ? 2500 : (mode === "capex" ? 6000 : (gas >= 7 ? 175 : 150));
-      const ticks = mode === "cogs"
-        ? [0, 500, 1000, 1500, 2000, 2500]
-        : (mode === "capex" ? [0, 1500, 3000, 4500, 6000] : [0, 50, 100, 150]);
-      const unit = mode === "lcoe" ? "$/MWh" : "$/kW";
-      const yS = v => pad.t + ih - (v / maxV) * ih;
-      const svg = el("svg", { viewBox: `0 0 ${W} ${H}` });
-
-      svg.appendChild(el("text", { x: unitFlushX(pad.l, ticks[ticks.length - 1]), y: pad.t - 12, "text-anchor": "start", fill: C.text }, unit));
-      ticks.forEach(v => {
-        const yy = yS(v);
-        svg.appendChild(el("line", { x1: pad.l, x2: W - pad.r, y1: yy, y2: yy, stroke: v === 0 ? C.axis : C.grid, "stroke-width": 1 }));
-        svg.appendChild(el("text", { x: pad.l - 8, y: yy + 4, "text-anchor": "end", fill: C.text }, fmtNum(v)));
-      });
-
-      xc.ticks.forEach(tk => {
-        const xx = xc.xS(tk.q);
-        svg.appendChild(el("line", { x1: xx, x2: xx, y1: yS(0), y2: yS(0) + 5, stroke: C.axis, "stroke-width": 1 }));
-        svg.appendChild(el("text", { x: xx, y: yS(0) + 20, "text-anchor": "middle", fill: C.text }, tk.lbl));
-      });
-
-      const getVal = r => mode === "cogs" ? r.cogs : (mode === "capex" ? r.capex : r.lcoe);
-
-      [LR_ROWS[2], LR_ROWS[1], LR_ROWS[0]].forEach(lr => {
-        const pts = xc.sampleQs.map(q => bloomAtQ(lr, q, gas, gm, 0));
-        const d = pts.map((p, i) => `${i === 0 ? "M" : "L"}${xc.xS(p.q).toFixed(1)},${yS(getVal(p)).toFixed(1)}`).join(" ");
-        svg.appendChild(el("path", { d, fill: "none", stroke: lr.rampCol, "stroke-width": 2 }));
-
-        const last = pts[pts.length - 1];
-        const endLbl = mode === "lcoe" ? `$${getVal(last).toFixed(1)}` : `$${fmtNum(getVal(last))}`;
-        svg.appendChild(el("text", { x: xc.xS(last.q) + 6, y: yS(getVal(last)) + 4, fill: lr.rampCol }, endLbl));
-
-        const hoverQs = state.scale === "log2"
-          ? [3.2, 6.4, 12.8, 25.6, 51.2, 102.4, 204.8]
-          : [3.2, 10, 25, 50, 75, 100];
-        hoverQs.forEach(q => {
-          const r = bloomAtQ(lr, q, gas, gm, 0);
-          const hit = el("circle", { cx: xc.xS(q), cy: yS(getVal(r)), r: 7, fill: "transparent", style: "cursor:pointer" });
-          const dbl = Math.log2(q / Q0).toFixed(1);
-          hit.addEventListener("mousemove", e => showTip(e,
-            `<b>${lr.short} at ${q.toFixed(1)} GW (${dbl} doublings)</b><br/>` +
-            `Product COGS: $${fmtNum(r.cogs)}/kW (Stack $${fmtNum(r.s)} + BoP $${fmtNum(r.b)})<br/>` +
-            `Installed CapEx (${(gm * 100).toFixed(1)}% GM): $${fmtNum(r.capex)}/kW<br/>` +
-            `Unsub LCOE ($${gas.toFixed(2)} gas): $${r.lcoe.toFixed(1)}/MWh`
-          ));
-          hit.addEventListener("mouseleave", hideTip);
-          svg.appendChild(hit);
-        });
-      });
-
-      svg.appendChild(el("text", { x: pad.l + iw / 2, y: yS(0) + 42, "text-anchor": "middle", fill: C.text }, xc.xTitle));
-      drawLegendSvg(svg, [
-        { label: "Low LR (22.7%, Lower 95% CI)",     color: C.blueLight },
-        { label: "Empirical LR (26.3%, OLS Fit)",    color: C.blueMid },
-        { label: "High LR (29.8%, Upper 95% CI)",    color: C.blueDark }
-      ], H - 14, W / 2);
-
-      const box = document.getElementById("fig1");
-      box.innerHTML = "";
-      box.appendChild(svg);
-
-      document.getElementById("fig1-note").textContent =
-        `Source: Product-level Wright’s Law anchored directly to Figure 1’s empirical FY2016–Q3 2026 Real 2026 USD learning rate (26.3% OLS fit; 95% CI: 22.7%–29.8%) starting from Q3 2026 GAAP Product COGS ($2,143/kW at Q0 = 3.20 GW end-2026E cumulative), ` +
-        `plus flat BNEF-aligned $1,350/kW site BoP/EPC, 5% N+1, and $400/kW development (no BESS; non-equipment site costs do not follow factory learning).`;
+        `Methodology: Bloom’s 2016–2023 direct unit product cost excludes unabsorbed factory idle-capacity period charges, inventory write-downs, warranty accruals, and SBC. Because Bloom discontinued this disclosure in FY2024 without itemizing unabsorbed overhead in footnotes, 2024 (est), 2025 (est), and Q3 26 (est) strip out the 2018–2023 median 7.8% GAAP-to-direct overhead gap (80% opacity points).`;
     }
 
     function renderMatrix(metric, gridId, legendId, noteId) {
@@ -839,7 +712,6 @@
 
     function renderAll() {
       renderEmpiricalWright();
-      renderFig1();
       renderMatrix("lcoe", "fig2-grid", "fig2-legend", "fig2-note");
       renderMatrix("capex", "fig3-grid", "fig3-legend", "fig3-note");
       renderTable();
