@@ -393,18 +393,20 @@
           svg.appendChild(el("line", { x1: bx, x2: bx, y1: yS(0), y2: yS(0) + 5, stroke: C.axis, "stroke-width": 1 }));
         }
 
+        const hasMixedHistEst = hist.some(d => !d.is_est) && hist.some(d => d.is_est);
         hist.forEach((d, i) => {
           const x = pad.l + i * slotW + (slotW - barW) / 2;
           const xMid = pad.l + (i + 0.5) * slotW;
           const bop = d.bop_kw || 0, stk = d.stack_kw || 0, inst = d.install_kw || 0;
           const y0 = yS(0), yB = yS(bop), yS2 = yS(bop + stk), yT = yS(bop + stk + inst);
+          const barOp = (hasMixedHistEst && d.is_est) ? "0.58" : "1";
           const lbl = d.is_est ? `${d.period} (est)` : d.period;
           const tipHtml = `<b>${m.label} · ${lbl}</b><br/>Product ASP: ${d.asp_kw != null ? "$" + fmtNum(d.asp_kw) + "/kW" : "—"}<br/>BoP: $${fmtNum(bop)} | Stack: $${fmtNum(stk)} | Install: $${fmtNum(inst)}/kW`;
 
           [
-            el("rect", { x, y: yB,  width: barW, height: Math.max(0, y0 - yB),  fill: C.blue, stroke: "none" }),
-            el("rect", { x, y: yS2, width: barW, height: Math.max(0, yB - yS2), fill: C.teal, stroke: "none" }),
-            el("rect", { x, y: yT,  width: barW, height: Math.max(0, yS2 - yT), fill: C.grey, stroke: "none" })
+            el("rect", { x, y: yB,  width: barW, height: Math.max(0, y0 - yB),  fill: C.blue, "fill-opacity": barOp, stroke: "none" }),
+            el("rect", { x, y: yS2, width: barW, height: Math.max(0, yB - yS2), fill: C.teal, "fill-opacity": barOp, stroke: "none" }),
+            el("rect", { x, y: yT,  width: barW, height: Math.max(0, yS2 - yT), fill: C.grey, "fill-opacity": barOp, stroke: "none" })
           ].forEach(r => { r.addEventListener("mousemove", e => showTip(e, tipHtml)); r.addEventListener("mouseleave", hideTip); svg.appendChild(r); });
 
           // Compact x-labels (show every 2nd + last so 3-panel width stays legible)

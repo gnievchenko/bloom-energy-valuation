@@ -385,17 +385,19 @@ function renderFig1() {
     svg.appendChild(el("line", { x1:bx, x2:bx, y1:yS(0), y2:yS(0)+5, stroke:C.axis, "stroke-width":1 }));
   }
 
-  // Stacked bars: Dominant series (BoP) at bottom, Stack middle, Grey (Install) on top; width 0.8; no outlines; solid fills (estimates marked "(est)" on x-axis)
+  // Stacked bars: Dominant series (BoP) at bottom, Stack middle, Grey (Install) on top; width 0.8; no outlines; mixed historical + estimate chart shades estimates to 0.58 opacity
+  const hasMixedHistEst = HIST.some(d => !d.est) && HIST.some(d => d.est);
   HIST.forEach((d,i) => {
     const x = m.l + i*slotW + (slotW - barW)/2;
     const xMid = m.l + (i + 0.5)*slotW;
     const y0 = yS(0), yBop = yS(d.bop), yProd = yS(d.bop + d.stack), yTot = yS(d.bop + d.stack + d.inst);
+    const barOp = (hasMixedHistEst && d.est) ? "0.58" : "1";
     const tipHtml = `<b>${d.p}</b><br/>Product ASP: $${fmtNum(d.asp)}/kW<br/>BoP COGS: $${fmtNum(d.bop)}/kW | Stack COGS: $${fmtNum(d.stack)}/kW<br/>Install Cost (GAAP): $${fmtNum(d.inst)}/kW`;
 
     [
-      el("rect", { x, y:yBop,  width:barW, height:y0-yBop,    fill:C.blue, stroke:"none" }),
-      el("rect", { x, y:yProd, width:barW, height:yBop-yProd, fill:C.teal, stroke:"none" }),
-      el("rect", { x, y:yTot,  width:barW, height:yProd-yTot, fill:C.grey, stroke:"none" })
+      el("rect", { x, y:yBop,  width:barW, height:y0-yBop,    fill:C.blue, "fill-opacity":barOp, stroke:"none" }),
+      el("rect", { x, y:yProd, width:barW, height:yBop-yProd, fill:C.teal, "fill-opacity":barOp, stroke:"none" }),
+      el("rect", { x, y:yTot,  width:barW, height:yProd-yTot, fill:C.grey, "fill-opacity":barOp, stroke:"none" })
     ].forEach(r => { r.addEventListener("mousemove", e=>showTip(e, tipHtml)); r.addEventListener("mouseleave", hideTip); svg.appendChild(r); });
 
     svg.appendChild(el("text", { x:xMid, y:yS(0)+20, "text-anchor":"middle", fill:C.text }, d.p));
