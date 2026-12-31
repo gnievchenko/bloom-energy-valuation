@@ -120,13 +120,13 @@
       <div>
         <div class="page-title">Bloom Energy (NYSE: BE) — Cost &amp; LCOE vs. Cumulative Deployment (GW)</div>
         <div class="page-sub">
-          Non-circular Wright’s Law analysis (zero calendar deployment assumptions) · Q<sub>0</sub> = 3.15 GW (end-2026E) · Pure Generator-vs-Generator (No BESS) · 15-Year PPA · 10% WACC · 90% CF · 2026 Real USD
+          Non-circular Wright’s Law analysis anchored to Bloom’s empirical 26.3% Real 2026 USD learning rate (95% CI: 22.7%–29.8%) · Q<sub>0</sub> = 3.20 GW (end-2026E) · Pure Generator-vs-Generator (No BESS) · 15-Year PPA · 10% WACC · 90% CF
         </div>
       </div>
       <div class="controls-bar">
         <div class="ctrl-group">
           <span class="ctrl-label">X-Axis:</span>
-          <button class="ctrl-btn" data-g="scale" data-v="log2" data-active="true">Log₂ Doublings (3.2–202 GW)</button>
+          <button class="ctrl-btn" data-g="scale" data-v="log2" data-active="true">Log₂ Doublings (3.2–205 GW)</button>
           <button class="ctrl-btn" data-g="scale" data-v="linear" data-active="false">Linear (0–100 GW)</button>
         </div>
         <div class="ctrl-group">
@@ -230,15 +230,15 @@
       blueDark:  "#15437D"
     };
 
-    const Q0 = 3.15, SC0 = 600.1255, BC0 = 1543.1799;
+    const Q0 = 3.20, C0_PROD = 2143.3, STACK_SH = 0.28;
     const BLOOM_EPC = 1350.0, BLOOM_DEV = 400.0, BLOOM_N1 = 0.05, BLOOM_HR = 6415.0;
     const WACC = 0.10, TENOR = 15, HRS = 8760 * 0.90, MWH = HRS / 1000.0;
     const CRF15 = (WACC * Math.pow(1 + WACC, TENOR)) / (Math.pow(1 + WACC, TENOR) - 1);
 
     const LR_ROWS = [
-      { id: "High_LR", short: "High LR",   label: "High LR (26% Stack / 15% BoP; 17.7% blended)",   s: 0.26, b: 0.15, life: 7, rampCol: C.blueDark },
-      { id: "Med_LR",  short: "Medium LR", label: "Medium LR (20% Stack / 11% BoP; 13.3% blended)", s: 0.20, b: 0.11, life: 6, rampCol: C.blueMid },
-      { id: "Low_LR",  short: "Low LR",    label: "Low LR (14% Stack / 6% BoP; 8.1% blended)",      s: 0.14, b: 0.06, life: 5, rampCol: C.blueLight }
+      { id: "High_LR", short: "High LR (29.8%)",      label: "High LR — 29.8% (Upper 95% CI / Audited 2016–23 Pace)", lr: 0.298, life: 7, rampCol: C.blueDark },
+      { id: "Base_LR", short: "Empirical LR (26.3%)", label: "Empirical Base LR — 26.3% (FY2016–Q3 2026 OLS Fit)",    lr: 0.263, life: 6, rampCol: C.blueMid },
+      { id: "Low_LR",  short: "Low LR (22.7%)",       label: "Low LR — 22.7% (Lower 95% CI)",                           lr: 0.227, life: 6, rampCol: C.blueLight }
     ];
 
     const COMP_COLS = [
@@ -256,9 +256,9 @@
     const wr = (c0, q, lr) => c0 * Math.pow(q / Q0, Math.log(1 - lr) / Math.log(2));
 
     function bloomAtQ(lrCfg, q, gas, gm, itcRate) {
-      const s = wr(SC0, q, lrCfg.s);
-      const b = wr(BC0, q, lrCfg.b);
-      const cogs = s + b;
+      const cogs = wr(C0_PROD, q, lrCfg.lr);
+      const s = cogs * STACK_SH;
+      const b = cogs * (1 - STACK_SH);
       const asp = cogs / (1 - gm);
       const capexGross = (asp + BLOOM_EPC) * (1 + BLOOM_N1) + BLOOM_DEV;
       const capexNet = capexGross * (1 - itcRate);
@@ -570,7 +570,7 @@
     function renderFig1() {
       const mode = state.f1mode, gas = state.gas, gm = state.gm;
       const titles = {
-        cogs:  "Figure 2. Bloom Energy projected GAAP product COGS vs. cumulative gross deployment, 3.2–202 GW",
+        cogs:  "Figure 2. Bloom Energy projected GAAP product COGS vs. cumulative gross deployment, 3.2–205 GW",
         capex: "Figure 2. Bloom Energy projected installed generator CapEx vs. cumulative gross deployment (unsubsidized)",
         lcoe:  "Figure 2. Bloom Energy projected generator LCOE vs. cumulative gross deployment (unsubsidized)"
       };
@@ -613,8 +613,8 @@
         svg.appendChild(el("text", { x: xc.xS(last.q) + 6, y: yS(getVal(last)) + 4, fill: lr.rampCol }, endLbl));
 
         const hoverQs = state.scale === "log2"
-          ? [3.15, 6.3, 12.6, 25.2, 50.4, 100.8, 201.6]
-          : [3.15, 10, 25, 50, 75, 100];
+          ? [3.2, 6.4, 12.8, 25.6, 51.2, 102.4, 204.8]
+          : [3.2, 10, 25, 50, 75, 100];
         hoverQs.forEach(q => {
           const r = bloomAtQ(lr, q, gas, gm, 0);
           const hit = el("circle", { cx: xc.xS(q), cy: yS(getVal(r)), r: 7, fill: "transparent", style: "cursor:pointer" });
@@ -632,9 +632,9 @@
 
       svg.appendChild(el("text", { x: pad.l + iw / 2, y: yS(0) + 42, "text-anchor": "middle", fill: C.text }, xc.xTitle));
       drawLegendSvg(svg, [
-        { label: "Low LR (8.1% blended)",    color: C.blueLight },
-        { label: "Medium LR (13.3% blended)", color: C.blueMid },
-        { label: "High LR (17.7% blended)",   color: C.blueDark }
+        { label: "Low LR (22.7%, Lower 95% CI)",     color: C.blueLight },
+        { label: "Empirical LR (26.3%, OLS Fit)",    color: C.blueMid },
+        { label: "High LR (29.8%, Upper 95% CI)",    color: C.blueDark }
       ], H - 14, W / 2);
 
       const box = document.getElementById("fig1");
@@ -642,8 +642,8 @@
       box.appendChild(svg);
 
       document.getElementById("fig1-note").textContent =
-        `Source: Split Stack + BoP Wright’s Law anchored strictly to Q3 2026 GAAP Product COGS ($2,143/kW = $600 Stack + $1,543 BoP at Q0 = 3.15 GW gross cumulative), ` +
-        `plus BNEF-aligned $1,350/kW site BoP, 5% N+1, and $400/kW development (no BESS). Stack replacement O&M is evaluated at steady-state scale Q (zero calendar deployment assumptions).`;
+        `Source: Product-level Wright’s Law anchored directly to Figure 1’s empirical FY2016–Q3 2026 Real 2026 USD learning rate (26.3% OLS fit; 95% CI: 22.7%–29.8%) starting from Q3 2026 GAAP Product COGS ($2,143/kW at Q0 = 3.20 GW end-2026E cumulative), ` +
+        `plus flat BNEF-aligned $1,350/kW site BoP/EPC, 5% N+1, and $400/kW development (no BESS; non-equipment site costs do not follow factory learning).`;
     }
 
     function renderMatrix(metric, gridId, legendId, noteId) {
@@ -705,8 +705,8 @@
           });
 
           const hoverQs = state.scale === "log2"
-            ? [3.15, 6.3, 12.6, 25.2, 50.4, 100.8, 201.6]
-            : [3.15, 10, 25, 50, 75, 100];
+            ? [3.2, 6.4, 12.8, 25.6, 51.2, 102.4, 204.8]
+            : [3.2, 10, 25, 50, 75, 100];
 
           if (policy !== "itc") {
             const pts = xc.sampleQs.map(q => {
@@ -800,11 +800,11 @@
             <th>Competitor Regime</th>
             <th>Rival Generator</th>
             <th class="num">Rival LCOE</th>
-            <th class="num">LCOE Parity — High LR</th>
-            <th class="num">LCOE Parity — Med LR</th>
-            <th class="num">LCOE Parity — Low LR</th>
-            <th class="num">Med LR w/ §48E</th>
-            <th class="num">CapEx Parity — Med LR</th>
+            <th class="num">LCOE Parity — High (29.8%)</th>
+            <th class="num">LCOE Parity — Base (26.3%)</th>
+            <th class="num">LCOE Parity — Low (22.7%)</th>
+            <th class="num">26.3% LR w/ §48E</th>
+            <th class="num">CapEx Parity — 26.3% LR</th>
           </tr>
         </thead>
       `;
@@ -834,7 +834,7 @@
       });
       tbl.innerHTML = head + `<tbody>${body}</tbody>`;
       document.getElementById("table-note").textContent =
-        `Numbers in parentheses show cumulative doublings required from end-2026E Q0 = 3.15 GW (e.g., 3.5× = 36 GW; 5.0× = 101 GW). Bold blue entries denote parity reachable within ≤ 35 GW cumulative deployment.`;
+        `Numbers in parentheses show cumulative doublings required from end-2026E Q0 = 3.20 GW (e.g., 2.0× = 12.8 GW; 3.0× = 25.6 GW). Bold blue entries denote parity reachable within ≤ 35 GW cumulative deployment.`;
     }
 
     function renderAll() {
