@@ -399,7 +399,7 @@
           const xMid = pad.l + (i + 0.5) * slotW;
           const bop = d.bop_kw || 0, stk = d.stack_kw || 0, inst = d.install_kw || 0;
           const y0 = yS(0), yB = yS(bop), yS2 = yS(bop + stk), yT = yS(bop + stk + inst);
-          const barOp = (hasMixedHistEst && d.is_est) ? "0.58" : "1";
+          const barOp = (hasMixedHistEst && d.is_est) ? "0.80" : "1";
           const lbl = d.is_est ? `${d.period} (est)` : d.period;
           const tipHtml = `<b>${m.label} · ${lbl}</b><br/>Product ASP: ${d.asp_kw != null ? "$" + fmtNum(d.asp_kw) + "/kW" : "—"}<br/>BoP: $${fmtNum(bop)} | Stack: $${fmtNum(stk)} | Install: $${fmtNum(inst)}/kW`;
 

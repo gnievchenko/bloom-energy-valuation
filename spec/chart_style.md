@@ -14,7 +14,7 @@ These rules apply to every chart in any medium (SVG, HTML, PNG, Excel).
 - **Bar charts**: tick marks at every category boundary, including the outer edges, with labels centred under the bars.
 - **Line and scatter charts**: tick marks on the data points, under the labels only. No minor ticks.
 - Labels start at the first data year (e.g., `2026, 2029, 2032, 2035`), with an agreed uniform interval.
-- For estimated historical years in a mixed historical + estimate chart, do **not** hatch the bar—put `(est)` next to the year label on the x-axis (e.g., `2024 (est)`) and shade the estimate bars down to reduced opacity (`~55%–60%`, e.g., `fill-opacity: 0.58`).
+- For estimated historical years in a mixed historical + estimate chart, do **not** hatch the bar—put `(est)` next to the year label on the x-axis (e.g., `2024 (est)`) and shade the estimate bars down to `80%` opacity (`fill-opacity: 0.80`).
 
 ## Colours (In Order)
 | # | Name | Hex | Project Category Lock |
@@ -39,7 +39,7 @@ These rules apply to every chart in any medium (SVG, HTML, PNG, Excel).
 ## Marks and Data
 - **Stacked bars**: the dominant series sits at the bottom and grey (`#9A9A9A`) on top. Bar width is `0.8`, with no outlines, and the y-axis starts at `0`.
 - **Lines**: about `2 pt`, no markers.
-- **Estimates vs. historicals**: if a chart includes **both** historical data and estimates, shade the estimates slightly out (`fill-opacity: 0.58`) so historical actuals stand out visually. If a chart consists **only** of estimates/projections, render bars and blocks at full opacity (`1.0`).
+- **Estimates vs. historicals**: if a chart includes **both** historical data and estimates, shade the estimates slightly out (`fill-opacity: 0.80`) so historical actuals stand out visually. If a chart consists **only** of estimates/projections, render bars and blocks at full opacity (`1.0`).
 - **Policy variants / alternate sources**: use the parent colour, with white diagonal hatching for non-year policy bars (e.g., §48E ITC) or dashes for lines, and give them their own legend entry.
 - **Missing data**: leave a true gap, never interpolated.
 - **Caveats**: go in the caption (never duplicated inside the chart). Line charts may carry short grey annotations.
