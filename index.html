@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bloom Energy (NYSE: BE) — Multi-Model Valuation Bake-Off</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0; background: #FFFFFF; color: #333333;
+      font-family: Helvetica, Arial, sans-serif; line-height: 1.5;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 48px 24px; }
+    h1 { font-size: 24px; margin: 0 0 8px; }
+    .sub { font-size: 14px; color: #52514E; margin-bottom: 32px; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-bottom: 36px; }
+    @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      border: 1px solid #E5E5E5; border-top: 3px solid #2A78D6;
+      padding: 18px 20px; text-decoration: none; color: #333333; display: block;
+    }
+    .card:hover { border-color: #2A78D6; }
+    .card h2 { font-size: 16px; margin: 0 0 6px; }
+    .card p { font-size: 13px; color: #52514E; margin: 0 0 10px; }
+    .card .cta { font-size: 12px; font-weight: 700; color: #2A78D6; }
+    .card.muted { border-top-color: #E5E5E5; opacity: 0.72; }
+    .card.muted .cta { color: #8A8A8A; }
+    .section-title { font-size: 14px; font-weight: 700; border-bottom: 1px solid #E5E5E5; padding-bottom: 6px; margin-bottom: 12px; }
+    ul { margin: 0; padding-left: 18px; font-size: 13px; color: #52514E; }
+    li { margin-bottom: 6px; }
+    a.link { color: #2A78D6; text-decoration: none; }
+    a.link:hover { text-decoration: underline; }
+    code { background: #F5F5F5; padding: 1px 4px; border-radius: 3px; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Bloom Energy (NYSE: BE) — Multi-Model Valuation Bake-Off</h1>
+    <div class="sub">
+      Independent Phase 1 valuation comparison across <strong>Gemini</strong>, <strong>Claude</strong>, and <strong>ChatGPT</strong> (2026–2035) built on a shared prompt, strict House Chart Style, and a 4-file standardized data contract.
+    </div>
+
+    <div class="grid">
+      <a class="card" href="./compare/index.html" style="border-top-color:#52514E;">
+        <h2>Cross-Model Comparison Dashboard</h2>
+        <p>Small-multiples House-Style comparison across Gemini, Claude, and ChatGPT (max 3 series per panel) plus live Assumptions Diff table.</p>
+        <div class="cta">Open Compare All 3 →</div>
+      </a>
+      <a class="card" href="./models/gemini/charts/index.html" style="border-top-color:#2A78D6;">
+        <h2>Gemini (v3.1 — Audited)</h2>
+        <p>Pure GAAP Q3 2026 baseline, split Stack/BoP Wright’s Law, generator-only TCO (no BESS) vs. ICE, OCGT, and On-Site CCGT.</p>
+        <div class="cta">Open Gemini Chart Pack →</div>
+      </a>
+      <a class="card muted" href="./compare/index.html#status" style="border-top-color:#E34948;">
+        <h2>Claude (Awaiting Upload)</h2>
+        <p>Export Claude’s 4 contract files into <code>models/claude/data/</code> on branch <code>model/claude</code> and run <code>compare/build_comparison.py</code>.</p>
+        <div class="cta">View Integration Status →</div>
+      </a>
+      <a class="card muted" href="./compare/index.html#status" style="border-top-color:#1BAF7A;">
+        <h2>ChatGPT (Awaiting Upload)</h2>
+        <p>Export ChatGPT’s 4 contract files into <code>models/chatgpt/data/</code> on branch <code>model/chatgpt</code> and run <code>compare/build_comparison.py</code>.</p>
+        <div class="cta">View Integration Status →</div>
+      </a>
+    </div>
+
+    <div class="section-title">Shared Specifications</div>
+    <ul>
+      <li><code>spec/prompt_phase1.md</code> — Shared Phase 1 valuation scope &amp; inline sourcing rules.</li>
+      <li><code>spec/chart_style.md</code> — House Chart Style specification (layout, typography, palette, axes).</li>
+      <li><code>spec/data_contract.md</code> — Exact 4-file schema + copy-paste export prompt for Claude &amp; ChatGPT.</li>
+      <li><code>compare/assumptions_diff.md</code> — Auto-generated Markdown assumptions matrix for GitHub PR reviews.</li>
+    </ul>
+  </div>
+</body>
+</html>

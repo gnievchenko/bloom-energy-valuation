@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bloom Energy (NYSE: BE) — Cross-Model Valuation Comparison (Gemini vs. Claude vs. ChatGPT)</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0;
+      background: #FFFFFF; color: #333333;
+      font-family: Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .site-nav { border-bottom: 1px solid #E5E5E5; background: #FFFFFF; }
+    .site-nav-inner {
+      max-width: 1180px; margin: 0 auto; padding: 10px 24px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      font-size: 13px;
+    }
+    .site-nav-brand { font-weight: 700; color: #333333; text-decoration: none; }
+    .site-nav-links { display: flex; flex-wrap: wrap; gap: 6px; }
+    .nav-pill {
+      padding: 4px 10px; border-radius: 4px; text-decoration: none;
+      color: #333333; border: 1px solid #D4D4D4; font-size: 12px;
+    }
+    .nav-pill:hover { border-color: #2A78D6; color: #2A78D6; }
+    .nav-pill.active { background: #2A78D6; color: #FFFFFF; border-color: #2A78D6; }
+    .nav-pill.disabled { color: #9A9A9A; border-color: #E5E5E5; }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 28px 24px 64px; }
+    .page-header {
+      padding-bottom: 16px; border-bottom: 1px solid #E5E5E5;
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px;
+      margin-bottom: 24px;
+    }
+    .page-title { font-size: 20px; font-weight: 700; color: #333333; }
+    .page-sub { font-size: 12px; color: #52514E; margin-top: 4px; }
+
+    .ctrl-group { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 12px; }
+    .ctrl-label { color: #52514E; margin-right: 4px; }
+    .ctrl-btn {
+      background: #FFFFFF; color: #333333; border: 1px solid #D4D4D4;
+      padding: 4px 9px; border-radius: 4px; cursor: pointer;
+      font-family: Helvetica, Arial, sans-serif; font-size: 12px;
+    }
+    .ctrl-btn[data-active="true"] {
+      background: #2A78D6; color: #FFFFFF; border-color: #2A78D6;
+    }
+
+    .status-strip {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;
+      margin-bottom: 36px;
+    }
+    @media (max-width: 820px) { .status-strip { grid-template-columns: 1fr; } }
+    .status-card {
+      border-top: 3px solid #E5E5E5; padding: 10px 0 4px;
+      font-size: 12px; color: #52514E;
+    }
+    .status-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .status-name { font-size: 14px; font-weight: 700; color: #333333; }
+    .badge { font-size: 11px; padding: 2px 7px; border-radius: 3px; font-weight: 600; }
+    .badge-ready { background: #EAF3FC; color: #2A78D6; }
+    .badge-pending { background: #F5F5F5; color: #8A8A8A; }
+
+    section { margin-bottom: 52px; }
+    .sec-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 10px;
+    }
+    .chart-caption-title { font-size: 15px; font-weight: 700; color: #333333; }
+    .chart-caption-note { font-size: 12px; color: #52514E; line-height: 1.45; margin-top: 8px; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    @media (max-width: 980px) { .grid-3 { grid-template-columns: 1fr; } }
+    .panel-title { font-size: 12px; font-weight: 700; color: #52514E; margin-bottom: 4px; }
+    .row-header {
+      font-size: 13px; font-weight: 700; color: #333333;
+      padding-bottom: 4px; margin-bottom: 10px; border-bottom: 1px solid #E5E5E5;
+    }
+    .matrix-row { margin-bottom: 24px; }
+
+    .legend-row {
+      display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+      gap: 8px 24px; padding-top: 8px; font-size: 13px; color: #333333;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .swatch-sq { width: 10px; height: 10px; display: inline-block; }
+    .swatch-ln { width: 16px; height: 0; border-top: 2px solid #333333; display: inline-block; }
+    .swatch-ln.dashed { border-top-style: dashed; }
+
+    svg { display: block; width: 100%; height: auto; background: #FFFFFF; }
+    svg text { font-family: Helvetica, Arial, sans-serif; fill: #333333; font-size: 13px; user-select: none; }
+
+    .diff-table-wrap { overflow-x: auto; }
+    table.diff-table {
+      width: 100%; border-collapse: collapse; font-size: 12.5px; color: #333333;
+    }
+    table.diff-table th {
+      text-align: left; padding: 8px 10px; border-bottom: 1.5px solid #8A8A8A;
+      font-weight: 700; color: #333333;
+    }
+    table.diff-table th.num, table.diff-table td.num { text-align: right; }
+    table.diff-table td {
+      padding: 6px 10px; border-bottom: 1px solid #E5E5E5;
+    }
+    table.diff-table tr.divergent td { background: #FFFDF5; }
+    .muted { color: #8A8A8A; }
+
+    .tooltip-box {
+      pointer-events: none; position: fixed; z-index: 50; display: none;
+      background: #FFFFFF; color: #333333; border: 1px solid #8A8A8A;
+      border-radius: 4px; padding: 6px 10px; font-size: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+  </style>
+</head>
+<body>
+  <nav class="site-nav">
+    <div class="site-nav-inner">
+      <a class="site-nav-brand" href="../index.html">Bloom Energy (NYSE: BE) · Multi-Model Valuation</a>
+      <div class="site-nav-links" id="top-nav-links"></div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Cross-Model Valuation Comparison — Gemini vs. Claude vs. ChatGPT</div>
+        <div class="page-sub">
+          Small-multiples architecture (max 3 series per chart) · Strict House Chart Style · Auto-built from <code>models/*/data/</code>
+        </div>
+      </div>
+      <div class="ctrl-group">
+        <span class="ctrl-label">Gas (HHV):</span>
+        <button class="ctrl-btn" data-g="gas" data-v="3.0" data-active="false">$3.00</button>
+        <button class="ctrl-btn" data-g="gas" data-v="3.5" data-active="false">$3.50</button>
+        <button class="ctrl-btn" data-g="gas" data-v="4.5" data-active="true">$4.50</button>
+        <button class="ctrl-btn" data-g="gas" data-v="8.0" data-active="false">$8.00</button>
+      </div>
+    </div>
+
+    <!-- Model Status Strip -->
+    <div id="status" class="status-strip"></div>
+
+    <!-- =================================================================== -->
+    <!-- FIGURE 1: HISTORICAL SPLIT (3 MODEL PANELS, SHARED Y-AXIS)          -->
+    <!-- =================================================================== -->
+    <section>
+      <div class="sec-head">
+        <div class="chart-caption-title">Figure 1. Historical unit economics by model: Product ASP, BoP, stack, and installation cost, FY2018–Q3 2026</div>
+      </div>
+      <div id="fig1-panels" class="grid-3"></div>
+      <div id="fig1-legend" class="legend-row"></div>
+      <div class="chart-caption-note">
+        Sources: Each model’s standardized <code>historical_unit.csv</code> anchored to Bloom Energy FY2018–FY2025 Form 10-Ks and Q3 2026 Form 10-Q. All three panels share an identical $/kW vertical scale; estimated post-2023 periods are marked <code>(est)</code> on the x-axis.
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- FIGURE 2: WRIGHT'S LAW (3 LR PANELS, <=3 MODEL LINES PER PANEL)     -->
+    <!-- =================================================================== -->
+    <section>
+      <div class="sec-head">
+        <div class="chart-caption-title">Figure 2. Wright’s Law cost projections by learning-rate tier: Gemini vs. Claude vs. ChatGPT, 2026–2035</div>
+        <div class="ctrl-group">
+          <button class="ctrl-btn" data-g="g2mode" data-v="prod_cogs_kw" data-active="true">Product COGS ($/kW)</button>
+          <button class="ctrl-btn" data-g="g2mode" data-v="allin_floor_kw" data-active="false">All-In Generator Floor ($/kW)</button>
+        </div>
+      </div>
+      <div id="fig2-panels" class="grid-3"></div>
+      <div id="fig2-legend" class="legend-row"></div>
+      <div class="chart-caption-note">
+        Sources: Each model’s <code>wrights_law_2035.csv</code>. Faceting by learning-rate tier (High LR | Medium LR | Low LR) caps every panel at strictly 3 lines (one per AI model) on a shared vertical scale.
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- FIGURE 3: TODAY'S 2026 COST COMPARISON (3 MODEL PANELS)             -->
+    <!-- =================================================================== -->
+    <section>
+      <div class="sec-head">
+        <div class="chart-caption-title">Figure 3. Current (2026) generator cost comparison by model: ICE, On-Site CCGT, OCGT, and Bloom SOFC</div>
+        <div class="ctrl-group">
+          <button class="ctrl-btn" data-g="g3metric" data-v="tco" data-active="true">Lifecycle TCO ($/MWh)</button>
+          <button class="ctrl-btn" data-g="g3metric" data-v="capex" data-active="false">Generator CapEx ($/kW)</button>
+        </div>
+      </div>
+      <div id="fig3-panels" class="grid-3"></div>
+      <div id="fig3-legend" class="legend-row"></div>
+      <div id="fig3-note" class="chart-caption-note"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- FIGURE 4: 3x3 PARITY SPREAD MATRIX (BLOOM - RIVAL, 0 = PARITY)      -->
+    <!-- =================================================================== -->
+    <section>
+      <div class="sec-head">
+        <div class="chart-caption-title">Figure 4. 3 × 3 Scenario Matrix: Bloom cost spread vs. selected rival (Bloom − Rival; 0 = Parity), 2026–2035</div>
+        <div class="ctrl-group" style="gap:10px;">
+          <div class="ctrl-group">
+            <span class="ctrl-label">Rival:</span>
+            <button class="ctrl-btn" data-g="rival" data-v="ICE" data-active="true">Engine (ICE)</button>
+            <button class="ctrl-btn" data-g="rival" data-v="OCGT" data-active="false">OCGT (Aero)</button>
+            <button class="ctrl-btn" data-g="rival" data-v="CCGT" data-active="false">On-Site CCGT</button>
+          </div>
+          <div class="ctrl-group">
+            <button class="ctrl-btn" data-g="mMetric" data-v="tco" data-active="true">TCO ($/MWh)</button>
+            <button class="ctrl-btn" data-g="mMetric" data-v="capex" data-active="false">CapEx ($/kW)</button>
+          </div>
+          <div class="ctrl-group">
+            <button class="ctrl-btn" data-g="mPolicy" data-v="unsub" data-active="true">Unsubsidized</button>
+            <button class="ctrl-btn" data-g="mPolicy" data-v="itc" data-active="false">US §48E ITC</button>
+          </div>
+        </div>
+      </div>
+      <div id="fig4-grid"></div>
+      <div id="fig4-legend" class="legend-row"></div>
+      <div id="fig4-note" class="chart-caption-note"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ASSUMPTIONS DIFF TABLE                                              -->
+    <!-- =================================================================== -->
+    <section>
+      <div class="sec-head">
+        <div class="chart-caption-title">Table 1. Side-by-side core assumptions across Gemini, Claude, and ChatGPT</div>
+      </div>
+      <div class="diff-table-wrap">
+        <table class="diff-table" id="diff-table"></table>
+      </div>
+      <div class="chart-caption-note">
+        Auto-generated from each model’s <code>assumptions.json</code>. Rows highlighted in pale amber indicate material divergence once two or more models are loaded.
+      </div>
+    </section>
+  </div>
+
+  <div id="tooltip" class="tooltip-box"></div>
+
+  <script src="./comparison_data.js"></script>
+  <script>
+    const C = {
+      red:    "#E34948", // Claude / OCGT
+      blue:   "#2A78D6", // Gemini / BoP / CapEx
+      amber:  "#EDA100", // ICE / Fuel
+      teal:   "#1BAF7A", // ChatGPT / Stack
+      indigo: "#4A3AA7", // On-Site CCGT
+      grey:   "#9A9A9A", // Install / O&M
+      ref:    "#52514E", // Reference / ASP / 0-Parity
+      grid:   "#E5E5E5",
+      axis:   "#8A8A8A",
+      text:   "#333333"
+    };
+
+    const DATA = window.COMPARISON_DATA || { models: [], assumption_fields: [] };
+    const MODELS = DATA.models;
+    const YEARS = [2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035];
+    const LR_TIERS = [
+      { id: "High_LR", label: "High LR" },
+      { id: "Med_LR",  label: "Medium LR" },
+      { id: "Low_LR",  label: "Low LR" }
+    ];
+    const COMP_REGS = [
+      { key: "high", label: "Turbine/ICE stay same (High)" },
+      { key: "med",  label: "Turbine/ICE decrease somewhat (Med)" },
+      { key: "low",  label: "Turbine/ICE fall to baseline (Low)" }
+    ];
+    const RIVAL_NAMES = { ICE: "Engine (ICE)", OCGT: "OCGT (Aero)", CCGT: "On-Site CCGT" };
+
+    const state = { gas: 4.5, g2mode: "prod_cogs_kw", g3metric: "tco", rival: "ICE", mMetric: "tco", mPolicy: "unsub" };
+
+    const NS = "http://www.w3.org/2000/svg";
+    const el = (t, a = {}, tx = null) => {
+      const n = document.createElementNS(NS, t);
+      for (const [k, v] of Object.entries(a)) n.setAttribute(k, v);
+      if (tx !== null) n.textContent = tx;
+      return n;
+    };
+    const fmtNum = v => Math.round(v).toLocaleString("en-US");
+    const fmtSigned = (v, dec = 1) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(dec);
+    const unitFlushX = (ml, maxTickLabel) => Math.max(4, ml - 7 - String(maxTickLabel).length * 7.2);
+
+    const tip = document.getElementById("tooltip");
+    function showTip(e, html) {
+      tip.innerHTML = html;
+      tip.style.display = "block";
+      tip.style.left = Math.min(window.innerWidth - 290, e.clientX + 14) + "px";
+      tip.style.top = Math.max(10, e.clientY - 26) + "px";
+    }
+    function hideTip() { tip.style.display = "none"; }
+
+    function addHatchDef(defs, id, fillHex) {
+      const pat = el("pattern", { id, width: "7", height: "7", patternTransform: "rotate(45 0 0)", patternUnits: "userSpaceOnUse" });
+      pat.appendChild(el("rect", { width: "7", height: "7", fill: fillHex }));
+      pat.appendChild(el("line", { x1: "0", y1: "0", x2: "0", y2: "7", stroke: "#FFFFFF", "stroke-width": "2.2" }));
+      defs.appendChild(pat);
+    }
+
+    function pickGasForModel(m, targetGas) {
+      if (!m.gas_prices || !m.gas_prices.length) return targetGas;
+      if (m.gas_prices.includes(targetGas)) return targetGas;
+      return m.gas_prices.reduce((best, g) => Math.abs(g - targetGas) < Math.abs(best - targetGas) ? g : best, m.gas_prices[0]);
+    }
+
+    function renderNavAndStatus() {
+      const nav = document.getElementById("top-nav-links");
+      nav.innerHTML = `<a class="nav-pill active" href="./index.html">Compare All 3</a>` + MODELS.map(m => {
+        if (m.has_charts) {
+          const ver = m.assumptions ? ` (${m.assumptions.version})` : "";
+          return `<a class="nav-pill" href="../models/${m.id}/charts/index.html">${m.label}${ver}</a>`;
+        }
+        return `<a class="nav-pill disabled" href="#status">${m.label} (Pending)</a>`;
+      }).join("");
+
+      const strip = document.getElementById("status");
+      strip.innerHTML = MODELS.map(m => {
+        const ready = m.status === "ready";
+        const ver = ready ? m.assumptions.version : "Awaiting data";
+        const sub = ready
+          ? `${m.assumptions.accounting_basis} · 2026 ASP $${fmtNum(m.assumptions.asp_2026_kw)}/kW · ${m.assumptions.ppa_tenor_yrs}yr / ${m.assumptions.project_wacc_pct}% WACC`
+          : `Drop 4 contract files into <code>models/${m.id}/data/</code> &amp; run <code>python3 compare/build_comparison.py</code>`;
+        const link = m.has_charts ? `<a href="../models/${m.id}/charts/index.html" style="color:${m.color};text-decoration:none;font-weight:600;">Open standalone chart pack →</a>` : "";
+        return `
+          <div class="status-card" style="border-top-color:${ready ? m.color : "#E5E5E5"};">
+            <div class="status-card-top">
+              <span class="status-name">${m.label}</span>
+              <span class="badge ${ready ? "badge-ready" : "badge-pending"}">${ready ? "Ready · " + ver : "Pending"}</span>
+            </div>
+            <div>${sub}</div>
+            ${link ? `<div style="margin-top:6px;">${link}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function pendingSvg(W, H, modelLabel, modelId) {
+      const svg = el("svg", { viewBox: `0 0 ${W} ${H}` });
+      svg.appendChild(el("line", { x1: 48, x2: W - 14, y1: H - 40, y2: H - 40, stroke: C.axis, "stroke-width": 1 }));
+      svg.appendChild(el("text", { x: W / 2, y: H / 2 - 6, "text-anchor": "middle", fill: C.axis }, `Awaiting ${modelLabel} data`));
+      svg.appendChild(el("text", { x: W / 2, y: H / 2 + 12, "text-anchor": "middle", fill: C.axis, "font-size": "11" }, `models/${modelId}/data/`));
+      return svg;
+    }
+
+    // ========================================================================
+    // FIGURE 1: HISTORICAL SPLIT (3 MODEL PANELS, SHARED Y-AXIS)
+    // ========================================================================
+    function renderFig1() {
+      const container = document.getElementById("fig1-panels");
+      container.innerHTML = "";
+
+      let maxVal = 5000;
+      MODELS.filter(m => m.status === "ready").forEach(m => {
+        m.historical.forEach(d => {
+          const stackTot = (d.bop_kw || 0) + (d.stack_kw || 0) + (d.install_kw || 0);
+          maxVal = Math.max(maxVal, stackTot, d.asp_kw || 0);
+        });
+      });
+      maxVal = Math.ceil(maxVal / 1000) * 1000;
+      const step = maxVal <= 5000 ? 1000 : 2000;
+      const ticks = [];
+      for (let v = 0; v <= maxVal; v += step) ticks.push(v);
+
+      MODELS.forEach(m => {
+        const wrap = document.createElement("div");
+        const title = document.createElement("div");
+        title.className = "panel-title";
+        title.textContent = m.label + (m.status === "ready" ? ` (${m.assumptions.version})` : " (Pending)");
+        wrap.appendChild(title);
+
+        const W = 370, H = 265, pad = { t: 28, r: 10, b: 44, l: 54 };
+        if (m.status !== "ready") {
+          wrap.appendChild(pendingSvg(W, H, m.label, m.id));
+          container.appendChild(wrap);
+          return;
+        }
+
+        const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+        const yS = v => pad.t + ih - (v / maxVal) * ih;
+        const hist = m.historical;
+        const slotW = iw / hist.length, barW = slotW * 0.8;
+        const svg = el("svg", { viewBox: `0 0 ${W} ${H}` });
+
+        svg.appendChild(el("text", { x: unitFlushX(pad.l, fmtNum(maxVal)), y: pad.t - 10, "text-anchor": "start", fill: C.text }, "$/kW"));
+        ticks.forEach(v => {
+          const yy = yS(v);
+          svg.appendChild(el("line", { x1: pad.l, x2: W - pad.r, y1: yy, y2: yy, stroke: v === 0 ? C.axis : C.grid, "stroke-width": 1 }));
+          svg.appendChild(el("text", { x: pad.l - 7, y: yy + 4, "text-anchor": "end", fill: C.text }, fmtNum(v)));
+        });
+
+        // Bar ticks at every boundary including outer edges
+        for (let i = 0; i <= hist.length; i++) {
+          const bx = pad.l + i * slotW;
+          svg.appendChild(el("line", { x1: bx, x2: bx, y1: yS(0), y2: yS(0) + 5, stroke: C.axis, "stroke-width": 1 }));
+        }
+
+        hist.forEach((d, i) => {
+          const x = pad.l + i * slotW + (slotW - barW) / 2;
+          const xMid = pad.l + (i + 0.5) * slotW;
+          const bop = d.bop_kw || 0, stk = d.stack_kw || 0, inst = d.install_kw || 0;
+          const y0 = yS(0), yB = yS(bop), yS2 = yS(bop + stk), yT = yS(bop + stk + inst);
+          const lbl = d.is_est ? `${d.period} (est)` : d.period;
+          const tipHtml = `<b>${m.label} · ${lbl}</b><br/>Product ASP: ${d.asp_kw != null ? "$" + fmtNum(d.asp_kw) + "/kW" : "—"}<br/>BoP: $${fmtNum(bop)} | Stack: $${fmtNum(stk)} | Install: $${fmtNum(inst)}/kW`;
+
+          [
+            el("rect", { x, y: yB,  width: barW, height: Math.max(0, y0 - yB),  fill: C.blue, stroke: "none" }),
+            el("rect", { x, y: yS2, width: barW, height: Math.max(0, yB - yS2), fill: C.teal, stroke: "none" }),
+            el("rect", { x, y: yT,  width: barW, height: Math.max(0, yS2 - yT), fill: C.grey, stroke: "none" })
+          ].forEach(r => { r.addEventListener("mousemove", e => showTip(e, tipHtml)); r.addEventListener("mouseleave", hideTip); svg.appendChild(r); });
+
+          // Compact x-labels (show every 2nd + last so 3-panel width stays legible)
+          if (i % 2 === 0 || i === hist.length - 1) {
+            const shortLbl = d.is_est ? `${d.period.replace("20", "'")}(e)` : d.period.replace("20", "'");
+            svg.appendChild(el("text", { x: xMid, y: yS(0) + 18, "text-anchor": "middle", fill: C.text, "font-size": "11" }, shortLbl));
+          }
+        });
+
+        // Product ASP reference line (solid for audited, dashed for estimated; gaps if null)
+        let segs = [];
+        for (let i = 0; i < hist.length - 1; i++) {
+          const a = hist[i], b = hist[i + 1];
+          if (a.asp_kw == null || b.asp_kw == null) continue;
+          const x1 = pad.l + (i + 0.5) * slotW, y1 = yS(a.asp_kw);
+          const x2 = pad.l + (i + 1.5) * slotW, y2 = yS(b.asp_kw);
+          svg.appendChild(el("line", {
+            x1, y1, x2, y2, stroke: C.ref, "stroke-width": 2,
+            "stroke-dasharray": (a.is_est || b.is_est) ? "4,3" : ""
+          }));
+        }
+
+        svg.appendChild(el("text", { x: pad.l + iw / 2, y: H - 6, "text-anchor": "middle", fill: C.text }, "Fiscal period"));
+        wrap.appendChild(svg);
+        container.appendChild(wrap);
+      });
+
+      document.getElementById("fig1-legend").innerHTML = [
+        { lbl: "BoP COGS", col: C.blue, type: "sq" },
+        { lbl: "Stack COGS", col: C.teal, type: "sq" },
+        { lbl: "Install cost (GAAP)", col: C.grey, type: "sq" },
+        { lbl: "Product ASP (10-K)", col: C.ref, type: "ln" },
+        { lbl: "Product ASP (est.)", col: C.ref, type: "ln-dash" }
+      ].map(it => `<span class="legend-item">${
+        it.type === "sq"
+          ? `<span class="swatch-sq" style="background:${it.col}"></span>`
+          : `<span class="swatch-ln ${it.type === "ln-dash" ? "dashed" : ""}" style="border-color:${it.col}"></span>`
+      }<span>${it.lbl}</span></span>`).join("");
+    }
+
+    // ========================================================================
+    // FIGURE 2: WRIGHT'S LAW (3 LR PANELS, <=3 MODEL LINES PER PANEL)
+    // ========================================================================
+    function renderFig2() {
+      const field = state.g2mode;
+      const container = document.getElementById("fig2-panels");
+      container.innerHTML = "";
+
+      const readyModels = MODELS.filter(m => m.status === "ready");
+      let maxVal = field === "prod_cogs_kw" ? 2500 : 4500;
+      readyModels.forEach(m => {
+        m.wrights_law.forEach(r => {
+          if (r[field] != null) maxVal = Math.max(maxVal, r[field]);
+        });
+      });
+      const step = maxVal <= 3000 ? 500 : 1000;
+      maxVal = Math.ceil(maxVal / step) * step;
+      const ticks = [];
+      for (let v = 0; v <= maxVal; v += step) ticks.push(v);
+
+      LR_TIERS.forEach(tier => {
+        const wrap = document.createElement("div");
+        const title = document.createElement("div");
+        title.className = "panel-title";
+        title.textContent = `${tier.label} scenario`;
+        wrap.appendChild(title);
+
+        const W = 370, H = 265, pad = { t: 28, r: 22, b: 44, l: 56 };
+        const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+        const xS = y => pad.l + ((y - 2026) / 9) * iw;
+        const yS = v => pad.t + ih - (v / maxVal) * ih;
+        const svg = el("svg", { viewBox: `0 0 ${W} ${H}` });
+
+        svg.appendChild(el("text", { x: unitFlushX(pad.l, fmtNum(maxVal)), y: pad.t - 10, "text-anchor": "start", fill: C.text }, "$/kW"));
+        ticks.forEach(v => {
+          const yy = yS(v);
+          svg.appendChild(el("line", { x1: pad.l, x2: W - pad.r, y1: yy, y2: yy, stroke: v === 0 ? C.axis : C.grid, "stroke-width": 1 }));
+          svg.appendChild(el("text", { x: pad.l - 7, y: yy + 4, "text-anchor": "end", fill: C.text }, fmtNum(v)));
+        });
+
+        [2026, 2029, 2032, 2035].forEach(y => {
+          const xx = xS(y);
+          svg.appendChild(el("line", { x1: xx, x2: xx, y1: yS(0), y2: yS(0) + 5, stroke: C.axis, "stroke-width": 1 }));
+          svg.appendChild(el("text", { x: xx, y: yS(0) + 19, "text-anchor": "middle", fill: C.text }, String(y)));
+        });
+
+        readyModels.forEach(m => {
+          const rows = m.wrights_law
+            .filter(r => r.lr_scenario === tier.id && r[field] != null)
+            .sort((a, b) => a.year - b.year);
+          if (!rows.length) return;
+          const d = rows.map((r, i) => `${i === 0 ? "M" : "L"}${xS(r.year).toFixed(1)},${yS(r[field]).toFixed(1)}`).join(" ");
+          svg.appendChild(el("path", { d, fill: "none", stroke: m.color, "stroke-width": 2 }));
+
+          rows.forEach(r => {
+            const hit = el("circle", { cx: xS(r.year), cy: yS(r[field]), r: 6, fill: "transparent", style: "cursor:pointer" });
+            hit.addEventListener("mousemove", e => showTip(e,
+              `<b>${m.label} · ${tier.label} (${r.year})</b><br/>` +
+              `Product COGS: $${fmtNum(r.prod_cogs_kw)}/kW (Stack $${fmtNum(r.stack_kw)} + BoP $${fmtNum(r.bop_kw)})<br/>` +
+              `All-In Floor: $${fmtNum(r.allin_floor_kw)}/kW | Cum GW: ${r.cum_gw}`
+            ));
+            hit.addEventListener("mouseleave", hideTip);
+            svg.appendChild(hit);
+          });
+        });
+
+        svg.appendChild(el("text", { x: pad.l + iw / 2, y: H - 6, "text-anchor": "middle", fill: C.text }, "Year"));
+        wrap.appendChild(svg);
+        container.appendChild(wrap);
+      });
+
+      document.getElementById("fig2-legend").innerHTML = MODELS.map(m =>
+        `<span class="legend-item" style="${m.status === "ready" ? "" : "opacity:0.45"}">` +
+        `<span class="swatch-ln" style="border-color:${m.color}"></span>` +
+        `<span>${m.label}${m.status === "ready" ? "" : " (pending)"}</span></span>`
+      ).join("");
+    }
+
+    // ========================================================================
+    // FIGURE 3: TODAY'S 2026 COMPARISON (3 MODEL PANELS, SHARED Y-AXIS)
+    // ========================================================================
+    function renderFig3() {
+      const metric = state.g3metric, gas = state.gas;
+      const container = document.getElementById("fig3-panels");
+      container.innerHTML = "";
+
+      const readyModels = MODELS.filter(m => m.status === "ready");
+      const get2026Bars = m => {
+        const mgas = pickGasForModel(m, gas);
+        const rows = m.tco_3x3.filter(r => r.lr_scenario === "Med_LR" && r.comp_regime === "high" && r.year === 2026 && Math.abs(r.gas_mmbtu - mgas) < 1e-6);
+        const byKey = (comp, pol) => rows.find(r => r.competitor === comp && r.policy === pol);
+        const ice = byKey("ICE", "unsub"), ccgt = byKey("CCGT", "unsub"), ocgt = byKey("OCGT", "unsub"), itc = byKey("ICE", "itc");
+        if (!ice || !ccgt || !ocgt) return [];
+        const bars = [
+          { lbl: "ICE", cap: ice.comp_capex_lcoe, fuel: ice.comp_fuel_lcoe, om: ice.comp_om_lcoe, tot: ice.comp_lcoe, capex: ice.comp_capex_kw, col: C.amber, hatch: false },
+          { lbl: "CCGT", cap: ccgt.comp_capex_lcoe, fuel: ccgt.comp_fuel_lcoe, om: ccgt.comp_om_lcoe, tot: ccgt.comp_lcoe, capex: ccgt.comp_capex_kw, col: C.indigo, hatch: false },
+          { lbl: "OCGT", cap: ocgt.comp_capex_lcoe, fuel: ocgt.comp_fuel_lcoe, om: ocgt.comp_om_lcoe, tot: ocgt.comp_lcoe, capex: ocgt.comp_capex_kw, col: C.red, hatch: false },
+          { lbl: "Bloom", cap: ice.bloom_capex_lcoe, fuel: ice.bloom_fuel_lcoe, om: ice.bloom_om_lcoe, tot: ice.bloom_lcoe, capex: ice.bloom_capex_kw, col: C.blue, hatch: false }
+        ];
+        if (itc) {
+          bars.push({ lbl: "Bloom §48E", cap: itc.bloom_capex_lcoe, fuel: itc.bloom_fuel_lcoe, om: itc.bloom_om_lcoe, tot: itc.bloom_lcoe, capex: itc.bloom_capex_kw, col: C.blue, hatch: true });
+        }
+        return bars;
+      };
+
+      let maxVal = metric === "tco" ? 150 : 6000;
+      readyModels.forEach(m => {
+        get2026Bars(m).forEach(b => {
+          maxVal = Math.max(maxVal, metric === "tco" ? b.tot : b.capex);
+        });
+      });
+      const step = metric === "tco" ? 50 : 1500;
+      maxVal = Math.ceil((maxVal * 1.08) / step) * step;
+      const ticks = [];
+      for (let v = 0; v <= maxVal; v += step) ticks.push(v);
+
+      MODELS.forEach((m, mi) => {
+        const wrap = document.createElement("div");
+        const title = document.createElement("div");
+        title.className = "panel-title";
+        title.textContent = m.label + (m.status === "ready" ? ` (${m.assumptions.version})` : " (Pending)");
+        wrap.appendChild(title);
+
+        const W = 370, H = 265, pad = { t: 28, r: 10, b: 44, l: 54 };
+        if (m.status !== "ready") {
+          wrap.appendChild(pendingSvg(W, H, m.label, m.id));
+          container.appendChild(wrap);
+          return;
+        }
+
+        const bars = get2026Bars(m);
+        const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+        const yS = v => pad.t + ih - (v / maxVal) * ih;
+        const slotW = iw / bars.length, barW = slotW * 0.8;
+        const svg = el("svg", { viewBox: `0 0 ${W} ${H}` });
+        const defs = el("defs");
+        addHatchDef(defs, `f3h-${mi}`, C.blue);
+        svg.appendChild(defs);
+
+        svg.appendChild(el("text", { x: unitFlushX(pad.l, fmtNum(maxVal)), y: pad.t - 10, "text-anchor": "start", fill: C.text }, metric === "tco" ? "$/MWh" : "$/kW"));
+        ticks.forEach(v => {
+          const yy = yS(v);
+          svg.appendChild(el("line", { x1: pad.l, x2: W - pad.r, y1: yy, y2: yy, stroke: v === 0 ? C.axis : C.grid, "stroke-width": 1 }));
+          svg.appendChild(el("text", { x: pad.l - 7, y: yy + 4, "text-anchor": "end", fill: C.text }, fmtNum(v)));
+        });
+
+        for (let i = 0; i <= bars.length; i++) {
+          const bx = pad.l + i * slotW;
+          svg.appendChild(el("line", { x1: bx, x2: bx, y1: yS(0), y2: yS(0) + 5, stroke: C.axis, "stroke-width": 1 }));
+        }
+
+        bars.forEach((b, i) => {
+          const x = pad.l + i * slotW + (slotW - barW) / 2;
+          const xMid = pad.l + (i + 0.5) * slotW;
+          const y0 = yS(0);
+          if (metric === "tco") {
+            const yCap = yS(b.cap), yFuel = yS(b.cap + b.fuel), yTot = yS(b.tot);
+            const tipHtml = `<b>${m.label} · ${b.lbl} (2026)</b><br/>Total LCOE: $${b.tot.toFixed(1)}/MWh<br/>CapEx $${b.cap.toFixed(1)} + Fuel $${b.fuel.toFixed(1)} + O&amp;M $${b.om.toFixed(1)}`;
+            [
+              el("rect", { x, y: yCap,  width: barW, height: Math.max(0, y0 - yCap), fill: b.hatch ? `url(#f3h-${mi})` : C.blue, stroke: "none" }),
+              el("rect", { x, y: yFuel, width: barW, height: Math.max(0, yCap - yFuel), fill: C.amber, stroke: "none" }),
+              el("rect", { x, y: yTot,  width: barW, height: Math.max(0, yFuel - yTot), fill: C.grey, stroke: "none" })
+            ].forEach(r => { r.addEventListener("mousemove", e => showTip(e, tipHtml)); r.addEventListener("mouseleave", hideTip); svg.appendChild(r); });
+            svg.appendChild(el("text", { x: xMid, y: yTot - 5, "text-anchor": "middle", fill: C.text, "font-size": "11" }, b.tot.toFixed(1)));
+          } else {
+            const yTop = yS(b.capex);
+            const r = el("rect", { x, y: yTop, width: barW, height: Math.max(0, y0 - yTop), fill: b.hatch ? `url(#f3h-${mi})` : b.col, stroke: "none" });
+            r.addEventListener("mousemove", e => showTip(e, `<b>${m.label} · ${b.lbl} (2026)</b><br/>Installed CapEx: $${fmtNum(b.capex)}/kW`));
+            r.addEventListener("mouseleave", hideTip);
+            svg.appendChild(r);
+            svg.appendChild(el("text", { x: xMid, y: yTop - 5, "text-anchor": "middle", fill: C.text, "font-size": "11" }, fmtNum(b.capex)));
+          }
+          svg.appendChild(el("text", { x: xMid, y: yS(0) + 18, "text-anchor": "middle", fill: C.text, "font-size": "11" }, b.lbl));
+        });
+
+        svg.appendChild(el("text", { x: pad.l + iw / 2, y: H - 6, "text-anchor": "middle", fill: C.text }, "On-site generator"));
+        wrap.appendChild(svg);
+        container.appendChild(wrap);
+      });
+
+      document.getElementById("fig3-legend").innerHTML = (metric === "tco"
+        ? [
+            { lbl: "CapEx (amortized)", col: C.blue },
+            { lbl: "Natural gas fuel", col: C.amber },
+            { lbl: "O&M / stack swaps", col: C.grey },
+            { lbl: "US §48E ITC (hatched CapEx)", col: C.blue, hatch: true }
+          ]
+        : [
+            { lbl: "Engine (ICE)", col: C.amber },
+            { lbl: "On-Site CCGT", col: C.indigo },
+            { lbl: "OCGT (Aero)", col: C.red },
+            { lbl: "Bloom SOFC (Unsub)", col: C.blue },
+            { lbl: "Bloom SOFC (US §48E, hatched)", col: C.blue, hatch: true }
+          ]
+      ).map(it => `<span class="legend-item"><span class="swatch-sq" style="background:${it.hatch ? "repeating-linear-gradient(45deg,#2A78D6,#2A78D6 2px,#FFFFFF 2px,#FFFFFF 4px);border:1px solid #2A78D6" : it.col}"></span><span>${it.lbl}</span></span>`).join("");
+
+      document.getElementById("fig3-note").textContent =
+        `Sources: Each model’s 2026 High (stay same) generator snapshot at $${gas.toFixed(2)}/MMBtu gas (nearest available gas sensitivity if a model exports only its base gas price). Shared Y-axis across all three panels.`;
+    }
+
+    // ========================================================================
+    // FIGURE 4: 3x3 PARITY SPREAD MATRIX (BLOOM - RIVAL, 0 = PARITY)
+    // ========================================================================
+    function renderFig4() {
+      const rival = state.rival, metric = state.mMetric, policy = state.mPolicy, gas = state.gas;
+      const readyModels = MODELS.filter(m => m.status === "ready");
+      const root = document.getElementById("fig4-grid");
+      root.innerHTML = "";
+
+      const getSpread = r => metric === "tco" ? (r.bloom_lcoe - r.comp_lcoe) : (r.bloom_capex_kw - r.comp_capex_kw);
+      let minS = metric === "tco" ? -30 : -1500;
+      let maxS = metric === "tco" ? 50 : 3000;
+
+      readyModels.forEach(m => {
+        const mgas = pickGasForModel(m, gas);
+        m.tco_3x3
+          .filter(r => r.competitor === rival && r.policy === policy && Math.abs(r.gas_mmbtu - mgas) < 1e-6)
+          .forEach(r => {
+            const sp = getSpread(r);
+            minS = Math.min(minS, sp);
+            maxS = Math.max(maxS, sp);
+          });
+      });
+
+      const step = metric === "tco" ? 20 : 1000;
+      minS = Math.floor(minS / step) * step;
+      maxS = Math.ceil(maxS / step) * step;
+      const ticks = [];
+      for (let v = minS; v <= maxS; v += step) ticks.push(v);
+      const unit = metric === "tco" ? "Δ $/MWh" : "Δ $/kW";
+
+      LR_TIERS.forEach(tier => {
+        const rowDiv = document.createElement("div");
+        rowDiv.className = "matrix-row";
+        const rowHead = document.createElement("div");
+        rowHead.className = "row-header";
+        rowHead.textContent = `${tier.label} × Bloom spread vs. ${RIVAL_NAMES[rival]} (${policy === "unsub" ? "Unsubsidized" : "US §48E ITC"})`;
+        rowDiv.appendChild(rowHead);
+
+        const grid3 = document.createElement("div");
+        grid3.className = "grid-3";
+
+        COMP_REGS.forEach(reg => {
+          const wrap = document.createElement("div");
+          const sub = document.createElement("div");
+          sub.className = "panel-title";
+          sub.textContent = `${tier.label} × ${reg.label}`;
+          wrap.appendChild(sub);
+
+          const W = 370, H = 225, pad = { t: 26, r: 16, b: 38, l: 56 };
+          const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+          const xS = y => pad.l + ((y - 2026) / 9) * iw;
+          const yS = v => pad.t + ih - ((v - minS) / (maxS - minS)) * ih;
+          const svg = el("svg", { viewBox: `0 0 ${W} ${H}` });
+
+          const widestTick = Math.max(Math.abs(minS), Math.abs(maxS));
+          svg.appendChild(el("text", { x: unitFlushX(pad.l, "-" + fmtNum(widestTick)), y: pad.t - 10, "text-anchor": "start", fill: C.text }, unit));
+
+          ticks.forEach(v => {
+            const yy = yS(v);
+            const isZero = v === 0;
+            svg.appendChild(el("line", {
+              x1: pad.l, x2: W - pad.r, y1: yy, y2: yy,
+              stroke: isZero ? C.ref : C.grid,
+              "stroke-width": isZero ? 1.5 : 1,
+              "stroke-dasharray": isZero ? "4,3" : ""
+            }));
+            const lbl = v > 0 ? `+${fmtNum(v)}` : (v < 0 ? `−${fmtNum(Math.abs(v))}` : "0");
+            svg.appendChild(el("text", { x: pad.l - 7, y: yy + 4, "text-anchor": "end", fill: C.text }, lbl));
+          });
+
+          // Bottom axis baseline at bottom of plot + x-ticks under labels only
+          svg.appendChild(el("line", { x1: pad.l, x2: W - pad.r, y1: pad.t + ih, y2: pad.t + ih, stroke: C.axis, "stroke-width": 1 }));
+          [2026, 2029, 2032, 2035].forEach(y => {
+            const xx = xS(y);
+            svg.appendChild(el("line", { x1: xx, x2: xx, y1: pad.t + ih, y2: pad.t + ih + 5, stroke: C.axis, "stroke-width": 1 }));
+            svg.appendChild(el("text", { x: xx, y: pad.t + ih + 19, "text-anchor": "middle", fill: C.text }, String(y)));
+          });
+
+          // Subtle orientation hint on top-left chart only
+          if (tier.id === "High_LR" && reg.key === "high") {
+            svg.appendChild(el("text", { x: W - pad.r - 2, y: yS(0) - 5, "text-anchor": "end", fill: C.axis, "font-size": "11" }, "↑ Bloom pricier · ↓ Bloom cheaper"));
+          }
+
+          readyModels.forEach(m => {
+            const mgas = pickGasForModel(m, gas);
+            const rows = m.tco_3x3
+              .filter(r => r.lr_scenario === tier.id && r.comp_regime === reg.key && r.competitor === rival && r.policy === policy && Math.abs(r.gas_mmbtu - mgas) < 1e-6)
+              .sort((a, b) => a.year - b.year);
+            if (!rows.length) return;
+            const d = rows.map((r, i) => `${i === 0 ? "M" : "L"}${xS(r.year).toFixed(1)},${yS(getSpread(r)).toFixed(1)}`).join(" ");
+            svg.appendChild(el("path", { d, fill: "none", stroke: m.color, "stroke-width": 2 }));
+
+            rows.forEach(r => {
+              const sp = getSpread(r);
+              const hit = el("circle", { cx: xS(r.year), cy: yS(sp), r: 6, fill: "transparent", style: "cursor:pointer" });
+              const fmtVal = v => metric === "tco" ? `$${v.toFixed(1)}/MWh` : `$${fmtNum(v)}/kW`;
+              const fmtSp = metric === "tco" ? `${fmtSigned(sp, 1)} $/MWh` : `${fmtSigned(sp, 0)} $/kW`;
+              hit.addEventListener("mousemove", e => showTip(e,
+                `<b>${m.label} · ${tier.label} × ${reg.label} (${r.year})</b><br/>` +
+                `Spread (Bloom − ${rival}): <b>${fmtSp}</b><br/>` +
+                `Bloom: ${fmtVal(metric === "tco" ? r.bloom_lcoe : r.bloom_capex_kw)} vs. ${rival}: ${fmtVal(metric === "tco" ? r.comp_lcoe : r.comp_capex_kw)}`
+              ));
+              hit.addEventListener("mouseleave", hideTip);
+              svg.appendChild(hit);
+            });
+          });
+
+          svg.appendChild(el("text", { x: pad.l + iw / 2, y: H - 4, "text-anchor": "middle", fill: C.text }, "Year"));
+          wrap.appendChild(svg);
+          grid3.appendChild(wrap);
+        });
+
+        rowDiv.appendChild(grid3);
+        root.appendChild(rowDiv);
+      });
+
+      document.getElementById("fig4-legend").innerHTML = [
+        ...MODELS.map(m =>
+          `<span class="legend-item" style="${m.status === "ready" ? "" : "opacity:0.45"}">` +
+          `<span class="swatch-ln" style="border-color:${m.color}"></span>` +
+          `<span>${m.label}${m.status === "ready" ? "" : " (pending)"}</span></span>`
+        ),
+        `<span class="legend-item"><span class="swatch-ln dashed" style="border-color:${C.ref}"></span><span>0 = Parity (Bloom equals ${RIVAL_NAMES[rival]})</span></span>`
+      ].join("");
+
+      document.getElementById("fig4-note").textContent =
+        `Sources: Each model’s standardized tco_3x3.csv at $${gas.toFixed(2)}/MMBtu gas (${policy === "unsub" ? "Unsubsidized" : "US Section 48E ITC"}). Plotting relative spread (Bloom − ${RIVAL_NAMES[rival]}) normalizes across each model’s own rival cost baseline while capping every cell at strictly 3 lines.`;
+    }
+
+    // ========================================================================
+    // TABLE 1: ASSUMPTIONS DIFF
+    // ========================================================================
+    function fmtAssump(val, unit) {
+      if (val === undefined || val === null) return "—";
+      if (typeof val === "boolean") return val ? "Yes" : "No";
+      if (typeof val === "number") {
+        if (unit === "$/kW") return "$" + fmtNum(val) + "/kW";
+        if (unit === "$/MMBtu") return "$" + val.toFixed(2) + "/MMBtu";
+        if (unit === "%") return val.toFixed(1) + "%";
+        if (unit === "GW") return val.toFixed(2) + " GW";
+        if (unit === "Btu/kWh") return fmtNum(val) + " Btu/kWh";
+        if (unit === "yrs") return Math.round(val) + " yrs";
+        return String(val);
+      }
+      return String(val);
+    }
+
+    function renderDiffTable() {
+      const tbl = document.getElementById("diff-table");
+      const head = `<thead><tr><th>Assumption</th>${MODELS.map(m => `<th class="num" style="color:${m.color}">${m.label}</th>`).join("")}<th>Cross-Model Range</th></tr></thead>`;
+      const rows = DATA.assumption_fields.map(f => {
+        const vals = MODELS.map(m => (m.status === "ready" && m.assumptions) ? m.assumptions[f.key] : undefined);
+        const nums = vals.filter(v => typeof v === "number");
+        const strs = vals.filter(v => v !== undefined).map(String);
+        const divergent = (new Set(strs)).size > 1;
+        let rangeTxt = "Awaiting >=2 models";
+        if (nums.length >= 2) {
+          const lo = Math.min(...nums), hi = Math.max(...nums);
+          rangeTxt = Math.abs(hi - lo) < 1e-9 ? "Aligned" : `${fmtAssump(lo, f.unit)} – ${fmtAssump(hi, f.unit)}`;
+        } else if (strs.length >= 2) {
+          rangeTxt = divergent ? "Differs" : "Aligned";
+        }
+        return `<tr class="${divergent ? "divergent" : ""}"><td><b>${f.label}</b></td>${
+          vals.map(v => `<td class="num ${v === undefined ? "muted" : ""}">${v === undefined ? "Pending" : fmtAssump(v, f.unit)}</td>`).join("")
+        }<td class="${divergent ? "" : "muted"}">${rangeTxt}</td></tr>`;
+      }).join("");
+      tbl.innerHTML = head + `<tbody>${rows}</tbody>`;
+    }
+
+    function renderAll() {
+      renderFig2();
+      renderFig3();
+      renderFig4();
+    }
+
+    document.querySelectorAll(".ctrl-btn").forEach(btn => btn.addEventListener("click", () => {
+      const g = btn.dataset.g, v = btn.dataset.v;
+      document.querySelectorAll(`.ctrl-btn[data-g="${g}"]`).forEach(b => b.dataset.active = "false");
+      btn.dataset.active = "true";
+      state[g] = g === "gas" ? parseFloat(v) : v;
+      renderAll();
+    }));
+
+    renderNavAndStatus();
+    renderFig1();
+    renderAll();
+    renderDiffTable();
+  </script>
+</body>
+</html>

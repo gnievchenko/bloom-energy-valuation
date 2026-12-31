@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bloom Energy (NYSE: BE) — House-Style Valuation Chart Pack</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; padding: 0; background: #FFFFFF; color: #333333; font-family: Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+    .site-nav { border-bottom: 1px solid #E5E5E5; background: #FFFFFF; }
+    .site-nav-inner { max-width: 1152px; margin: 0 auto; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; }
+    .site-nav-brand { font-weight: 700; color: #333333; text-decoration: none; }
+    .site-nav-links { display: flex; flex-wrap: wrap; gap: 6px; }
+    .nav-pill { padding: 4px 10px; border-radius: 4px; text-decoration: none; color: #333333; border: 1px solid #D4D4D4; font-size: 12px; }
+    .nav-pill:hover { border-color: #2A78D6; color: #2A78D6; }
+    .nav-pill.active { background: #2A78D6; color: #FFFFFF; border-color: #2A78D6; }
+    .nav-pill.disabled { color: #9A9A9A; border-color: #E5E5E5; }
+    .max-w-6xl { max-width: 1152px; }
+    .max-w-\[680px\] { max-width: 680px; }
+    .max-w-\[740px\] { max-width: 740px; }
+    .min-w-0 { min-width: 0; }
+    .min-w-\[460px\] { min-width: 460px; }
+    .min-w-\[500px\] { min-width: 500px; }
+    .min-w-\[680px\] { min-width: 680px; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .px-6 { padding-left: 24px; padding-right: 24px; }
+    .py-8 { padding-top: 32px; padding-bottom: 32px; }
+    .pb-4 { padding-bottom: 16px; }
+    .pb-1 { padding-bottom: 4px; }
+    .pt-2 { padding-top: 8px; }
+    .px-2 { padding-left: 8px; padding-right: 8px; }
+    .px-2\.5 { padding-left: 10px; padding-right: 10px; }
+    .py-0\.5 { padding-top: 2px; padding-bottom: 2px; }
+    .py-1 { padding-top: 4px; padding-bottom: 4px; }
+    .py-1\.5 { padding-top: 6px; padding-bottom: 6px; }
+    .mt-1 { margin-top: 4px; }
+    .mr-1 { margin-right: 4px; }
+    .ml-1 { margin-left: 4px; }
+    .m-0 { margin: 0; }
+    .p-0 { padding: 0; }
+    .w-full { width: 100%; }
+    .w-4 { width: 16px; }
+    .w-2\.5 { width: 10px; }
+    .h-2\.5 { height: 10px; }
+    .h-auto { height: auto; }
+    .bg-white { background: #FFFFFF; }
+    .overflow-x-auto { overflow-x: auto; }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .inline-block { display: inline-block; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .items-end { align-items: flex-end; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .grid { display: grid; }
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    @media (min-width: 1024px) { .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .gap-1 { gap: 4px; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .gap-4 { gap: 16px; }
+    .gap-5 { gap: 20px; }
+    .gap-x-6 { column-gap: 24px; }
+    .gap-y-2 { row-gap: 8px; }
+    .space-y-1 > * + * { margin-top: 4px; }
+    .space-y-2 > * + * { margin-top: 8px; }
+    .space-y-4 > * + * { margin-top: 16px; }
+    .space-y-6 > * + * { margin-top: 24px; }
+    .space-y-12 > * + * { margin-top: 48px; }
+    .border-b { border-bottom: 1px solid #E5E5E5; }
+    .border-t-2 { border-top-width: 2px; border-top-style: solid; }
+    .border-dashed { border-top-style: dashed; }
+    .rounded { border-radius: 4px; }
+    .shadow { box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    .fixed { position: fixed; }
+    .z-50 { z-index: 50; }
+    .hidden { display: none; }
+    .cursor-pointer { cursor: pointer; }
+    .font-bold { font-weight: 700; }
+    .font-semibold { font-weight: 600; }
+    .text-xl { font-size: 20px; line-height: 1.3; }
+    .text-xs { font-size: 12px; line-height: 1.4; }
+    .text-\[13px\] { font-size: 13px; }
+    .text-\[\#333333\] { color: #333333; }
+    .text-\[\#52514E\] { color: #52514E; }
+    .ctrl-btn { background: #FFFFFF; color: #333333; border: 1px solid #D4D4D4; font-family: Helvetica, Arial, sans-serif; }
+    .ctrl-btn[data-active="true"] { background: #2A78D6; color: #FFFFFF; border-color: #2A78D6; }
+    svg text { font-family: Helvetica, Arial, sans-serif; fill: #333333; font-size: 13px; user-select: none; }
+    .chart-caption-title { font-size: 15px; font-weight: 700; color: #333333; }
+    .chart-caption-note { font-size: 12px; color: #52514E; line-height: 1.45; }
+    .tooltip-box { pointer-events: none; background: #FFFFFF; color: #333333; border: 1px solid #8A8A8A; font-family: Helvetica, Arial, sans-serif; font-size: 12px; }
+  </style>
+</head>
+<body class="m-0 p-0 antialiased">
+  <nav class="site-nav">
+    <div class="site-nav-inner">
+      <a class="site-nav-brand" href="../../../index.html">Bloom Energy (NYSE: BE) · Multi-Model Valuation</a>
+      <div class="site-nav-links">
+        <a class="nav-pill" href="../../../compare/index.html">Compare All 3</a>
+        <a class="nav-pill active" href="./index.html">Gemini (v3.1)</a>
+        <a class="nav-pill disabled" href="../../../compare/index.html#status">Claude (Pending)</a>
+        <a class="nav-pill disabled" href="../../../compare/index.html#status">ChatGPT (Pending)</a>
+      </div>
+    </div>
+  </nav>
+  <div class="max-w-6xl mx-auto px-6 py-8 space-y-12 min-w-0">
+
+    <!-- Page Header & Global Controls (Outside Chart Images) -->
+    <div class="pb-4 border-b border-[#E5E5E5] flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <div class="text-xl font-bold text-[#333333]">Bloom Energy (NYSE: BE) — Valuation Comparison Charts</div>
+        <div class="text-xs text-[#52514E] mt-1">
+          v3.1 Pure Generator-vs-Generator (No BESS, No Grid Band) · Pure GAAP Baseline · 15-Year Commercial PPA · 10% WACC · 90% CF · 2026 Real USD
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-3 text-xs">
+        <div class="flex items-center gap-1">
+          <span class="text-[#52514E] mr-1">Gas (HHV):</span>
+          <button class="ctrl-btn px-2 py-1 rounded cursor-pointer" data-g="gas" data-v="3.0" data-active="false">$3.00</button>
+          <button class="ctrl-btn px-2 py-1 rounded cursor-pointer" data-g="gas" data-v="3.5" data-active="false">$3.50</button>
+          <button class="ctrl-btn px-2 py-1 rounded cursor-pointer" data-g="gas" data-v="4.5" data-active="true">$4.50</button>
+          <button class="ctrl-btn px-2 py-1 rounded cursor-pointer" data-g="gas" data-v="8.0" data-active="false">$8.00</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- CHART 1: HISTORICAL ASP, STACK, BoP & INSTALLATION COST             -->
+    <!-- =================================================================== -->
+    <section class="space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="chart-caption-title">Figure 1. Bloom Energy historical unit economics: Product ASP, BoP cost, stack cost, and installation cost, FY2018–Q3 2026</div>
+        <button class="ctrl-btn px-2 py-0.5 rounded cursor-pointer text-xs" onclick="downloadSvg('fig1', 'figure1_bloom_historical_unit_economics.svg')">Download SVG</button>
+      </div>
+      <div class="w-full overflow-x-auto"><div id="fig1" class="min-w-[680px]"></div></div>
+      <div class="chart-caption-note">
+        Sources: Bloom Energy FY2018–FY2025 Form 10-Ks and Q3 2026 Form 10-Q (audited GAAP Product Cost of Revenue, Installation Cost of Revenue, and Product Revenue); DOE/NETL/Strategic Analysis SOFC manufacturing teardowns (Stack 28%–33% / BoP 67%–72% of Product COGS). Caveats: Bloom discontinued reporting 100 kW acceptances after FY2023; 2024 (est), 2025 (est), and Q3 26 (est) unit costs and Product ASP (dashed line) are derived using a $3,550→$3,450/kW ASP glidepath. Reported GAAP installation cost per total MW shipped fell from $1,178/kW (FY2018) to $286/kW (Q3 2026) as customers increasingly self-performed site EPC.
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- CHART 2: WRIGHT'S LAW FUTURE COST PROJECTIONS                       -->
+    <!-- =================================================================== -->
+    <section class="space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="chart-caption-title">Figure 2. Projected Bloom Energy GAAP product COGS under Wright’s Law learning-rate scenarios, 2026–2035</div>
+        <div class="flex gap-1 text-xs">
+          <button class="ctrl-btn px-2 py-0.5 rounded cursor-pointer" data-g="g2mode" data-v="prod" data-active="true">Product COGS ($/kW)</button>
+          <button class="ctrl-btn px-2 py-0.5 rounded cursor-pointer" data-g="g2mode" data-v="allin" data-active="false">All-In Generator Floor ($/kW)</button>
+          <button class="ctrl-btn px-2 py-0.5 rounded cursor-pointer ml-1" onclick="downloadSvg('fig2', 'figure2_bloom_wrights_law_cogs.svg')">Download SVG</button>
+        </div>
+      </div>
+      <div class="w-full overflow-x-auto"><div id="fig2" class="max-w-[680px] min-w-[460px]"></div></div>
+      <div id="fig2-note" class="chart-caption-note"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- CHART 3: TODAY'S 2026 COST COMPARISON (ICE / TURBINES / FUEL CELLS) -->
+    <!-- =================================================================== -->
+    <section class="space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="chart-caption-title">Figure 3. Current (2026) on-site generator cost comparison: ICE, On-Site CCGT, OCGT, and Bloom fuel cells</div>
+        <div class="flex gap-1 text-xs">
+          <button class="ctrl-btn px-2 py-0.5 rounded cursor-pointer" data-g="g3metric" data-v="tco" data-active="true">Lifecycle TCO ($/MWh)</button>
+          <button class="ctrl-btn px-2 py-0.5 rounded cursor-pointer" data-g="g3metric" data-v="capex" data-active="false">Generator CapEx ($/kW)</button>
+          <button class="ctrl-btn px-2 py-0.5 rounded cursor-pointer ml-1" onclick="downloadSvg('fig3', 'figure3_2026_generator_comparison.svg')">Download SVG</button>
+        </div>
+      </div>
+      <div class="w-full overflow-x-auto"><div id="fig3" class="max-w-[740px] min-w-[500px]"></div></div>
+      <div id="fig3-note" class="chart-caption-note"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- CHART SET 4: 3x3 SCENARIO MATRIX (HIGH / MED / LOW LR x STAY SAME / DECREASE / BASELINE) -->
+    <!-- =================================================================== -->
+    <section class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="chart-caption-title">Figure 4. 3 × 3 Scenario Matrix: Bloom learning rates vs. turbine &amp; ICE cost trajectories, 2026–2035</div>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <div class="flex gap-1">
+            <button class="ctrl-btn px-2 py-0.5 rounded cursor-pointer" data-g="mMetric" data-v="tco" data-active="true">Lifecycle TCO ($/MWh)</button>
+            <button class="ctrl-btn px-2 py-0.5 rounded cursor-pointer" data-g="mMetric" data-v="capex" data-active="false">Generator CapEx ($/kW)</button>
+          </div>
+          <div class="flex gap-1">
+            <button class="ctrl-btn px-2 py-0.5 rounded cursor-pointer" data-g="mPolicy" data-v="both" data-active="true">Unsub + §48E</button>
+            <button class="ctrl-btn px-2 py-0.5 rounded cursor-pointer" data-g="mPolicy" data-v="unsub" data-active="false">Unsub Only</button>
+            <button class="ctrl-btn px-2 py-0.5 rounded cursor-pointer" data-g="mPolicy" data-v="itc" data-active="false">§48E Only</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="fig4-grid" class="space-y-6"></div>
+
+      <!-- Single Centred Legend Below the 3x3 Matrix -->
+      <div id="fig4-legend" class="flex flex-wrap justify-center items-center gap-x-6 gap-y-2 pt-2 text-[13px] text-[#333333]"></div>
+
+      <div id="fig4-note" class="chart-caption-note"></div>
+    </section>
+
+  </div>
+  <div id="tooltip" class="tooltip-box fixed z-50 hidden rounded px-2.5 py-1.5 shadow"></div>
+
+<script>
+// ============================================================================
+// HOUSE STYLE CONSTANTS (EXACT HEX PALETTE)
+// ============================================================================
+const C = {
+  red:    "#E34948", // 1. Coral red (OCGT / Product ASP)
+  blue:   "#2A78D6", // 2. Clear blue (Bloom / BoP / CapEx)
+  amber:  "#EDA100", // 3. Amber (Engine ICE / Fuel)
+  teal:   "#1BAF7A", // 4. Green-teal (SOFC Stack)
+  pink:   "#E87BA4", // 5. Pink
+  green:  "#008300", // 6. Dark green
+  indigo: "#4A3AA7", // 7. Indigo (On-Site CCGT)
+  grey:   "#9A9A9A", // Other / residual (top of stacked bars: Install / O&M)
+  ref:    "#52514E", // Total / reference line
+  grid:   "#E5E5E5", // Horizontal gridlines only
+  axis:   "#8A8A8A", // Baseline & ticks
+  text:   "#333333", // Dark grey text
+  // Light-to-dark blue ramp for ordered LR scenarios (Figure 2):
+  blueLight: "#8CB8ED",
+  blueMid:   "#2A78D6",
+  blueDark:  "#15437D"
+};
+
+// ============================================================================
+// VERIFIED v3.1 MODEL DATA (PURE GENERATOR-VS-GENERATOR, NO BESS)
+// ============================================================================
+const HIST = [
+  { p:"2018",  est:false, mw:80.9,  asp:4961, bop:2329, stack:1147, inst:1178 },
+  { p:"2019",  est:false, mw:119.4, asp:4662, bop:2480, stack:1167, inst:641  },
+  { p:"2020",  est:false, mw:132.6, asp:3911, bop:1731, stack:778,  inst:879  },
+  { p:"2021",  est:false, mw:187.9, asp:3531, bop:1732, stack:778,  inst:587  },
+  { p:"2022",  est:false, mw:228.1, asp:3861, bop:1891, stack:810,  inst:456  },
+  { p:"2023",  est:false, mw:268.2, asp:3636, bop:1645, stack:705,  inst:394  },
+  { p:"2024 (est)",  est:true,  mw:305.7, asp:3550, bop:1593, stack:651,  inst:423  },
+  { p:"2025 (est)",  est:true,  mw:437.5, asp:3500, bop:1623, stack:647,  inst:471  },
+  { p:"Q3 26 (est)", est:true,  mw:311.2, asp:3450, bop:1543, stack:600,  inst:286  }
+];
+
+const YEARS = [2026,2027,2028,2029,2030,2031,2032,2033,2034,2035];
+const ANN = {2026:1.14,2027:1.8,2028:2.4,2029:3.0,2030:3.5,2031:3.9,2032:4.2,2033:4.5,2034:4.75,2035:5.0};
+const CUM = {}; { let r = 2.010286; YEARS.forEach(y => { r += ANN[y]; CUM[y] = r; }); }
+const Q0 = CUM[2026], SC0 = 600.1255, BC0 = 1543.1799, BASE_ASP = 3450.0;
+const WACC = 0.10, TENOR = 15, HRS = 7884, MWH = 7.884;
+const CRF15 = (WACC*Math.pow(1+WACC,TENOR))/(Math.pow(1+WACC,TENOR)-1);
+const wr = (c0,q,lr) => c0*Math.pow(q/Q0, Math.log(1-lr)/Math.log(2));
+const itcR = y => y<=2033 ? 0.25 : (y===2034 ? 0.1875 : (y===2035 ? 0.125 : 0));
+
+const LR_ROWS = [
+  { id:"High_LR", short:"High LR",   label:"High LR (17.7% blended)",   s:0.26, b:0.15, life:y=>y<2030?5:(y<2035?6:7), rampCol:C.blueDark },
+  { id:"Avg_LR",  short:"Medium LR", label:"Medium LR (13.3% blended)", s:0.20, b:0.11, life:y=>y<2030?5:6,            rampCol:C.blueMid },
+  { id:"Low_LR",  short:"Low LR",    label:"Low LR (8.1% blended)",     s:0.14, b:0.06, life:y=>5,                     rampCol:C.blueLight }
+];
+
+const COMP_COLS = [
+  { key:"high", title:"Turbine/ICE stay same (High)" },
+  { key:"med",  title:"Turbine/ICE decrease somewhat (Med)" },
+  { key:"low",  title:"Turbine/ICE fall to baseline (Low)" }
+];
+
+const COMPS = [
+  { id:"OCGT", lbl:"OCGT (Aero)",  base:{low:1767, med:2083.5, high:2400}, n1:0.15, dev:350, hr:9447, fom:30.00, vom:14.00, col:C.red },
+  { id:"CCGT", lbl:"On-Site CCGT", base:{low:2350, med:2850.0, high:3350}, n1:0.10, dev:400, hr:7000, fom:25.00, vom:4.50,  col:C.indigo },
+  { id:"ICE",  lbl:"Engine (ICE)", base:{low:2145, med:2322.5, high:2500}, n1:0.10, dev:300, hr:8100, fom:44.65, vom:7.23,  col:C.amber }
+];
+
+function getCOGS(cfg, y) { const s = wr(SC0, CUM[y], cfg.s), b = wr(BC0, CUM[y], cfg.b); return { s, b, tot: s+b }; }
+function bloomGenTCO(cfg, y, gas, useITC) {
+  const c = getCOGS(cfg, y);
+  const equip = (y === 2026) ? BASE_ASP : c.tot / 0.65;
+  const gross = (equip + 1350)*1.05 + 400;
+  const itc = useITC ? itcR(y) : 0;
+  const net = gross * (1 - itc);
+  const life = cfg.life(y);
+  let pv = 0;
+  for (let t = life; t < TENOR; t += life) {
+    const qf = (y+t)<=2035 ? CUM[y+t] : CUM[2035] + 5*(y+t-2035);
+    const sp = (wr(SC0, qf, cfg.s) + 60)/0.72;
+    pv += sp / Math.pow(1+WACC, t);
+    if (t+life > TENOR) pv -= sp*((t+life-TENOR)/life) / Math.pow(1+WACC, TENOR);
+  }
+  const om = 45*1.05 + pv*CRF15;
+  const lCap = net*CRF15/MWH, lFuel = (6415/1e6)*gas*HRS/MWH, lOM = om/MWH;
+  return { capex: net, lCap, lFuel, lOM, lcoe: lCap+lFuel+lOM, itc };
+}
+function compGenTCO(c, reg, gas) {
+  const cap = c.base[reg]*(1+c.n1) + c.dev;
+  const lCap = cap*CRF15/MWH, lFuel = (c.hr/1e6)*gas*HRS/MWH;
+  const lOM = (c.fom*(1+c.n1) + c.vom*MWH)/MWH;
+  return { capex: cap, lCap, lFuel, lOM, lcoe: lCap+lFuel+lOM };
+}
+
+const NS = "http://www.w3.org/2000/svg";
+const el = (t,a={},tx=null) => { const n=document.createElementNS(NS,t); for(const[k,v]of Object.entries(a)) n.setAttribute(k,v); if(tx!==null) n.textContent=tx; return n; };
+const fmtNum = v => Math.round(v).toLocaleString("en-US");
+const tip = document.getElementById("tooltip");
+const showTip = (e, html) => {
+  tip.innerHTML = html; tip.classList.remove("hidden");
+  tip.style.left = Math.min(e.clientX+12, window.innerWidth-260)+"px";
+  tip.style.top = Math.max(8, e.clientY-68)+"px";
+};
+const hideTip = () => tip.classList.add("hidden");
+
+// White diagonal hatching pattern helper (House Style: estimates use parent colour + white diagonal hatching)
+function addHatchDef(defs, id, fillHex) {
+  const pat = el("pattern", { id, width:"7", height:"7", patternTransform:"rotate(45 0 0)", patternUnits:"userSpaceOnUse" });
+  pat.appendChild(el("rect", { width:"7", height:"7", fill:fillHex }));
+  pat.appendChild(el("line", { x1:"0", y1:"0", x2:"0", y2:"7", stroke:"#FFFFFF", "stroke-width":"2.2" }));
+  defs.appendChild(pat);
+}
+
+// Single centred legend row below chart with small square swatches and no frame
+function drawLegend(svg, items, yPos, centerX) {
+  const gap = 16, sw = 10;
+  const widths = items.map(it => (it.type === "line" ? 20 : sw + 5) + it.label.length * 6.5);
+  const totalW = widths.reduce((a,b)=>a+b, 0) + gap*(items.length - 1);
+  let x = centerX - totalW / 2;
+  items.forEach((it, idx) => {
+    if (it.type === "line") {
+      svg.appendChild(el("line", { x1:x, x2:x+15, y1:yPos-4, y2:yPos-4, stroke:it.color, "stroke-width":2, "stroke-dasharray":it.dash||"" }));
+      svg.appendChild(el("text", { x:x+20, y:yPos, fill:C.text }, it.label));
+    } else {
+      svg.appendChild(el("rect", { x, y:yPos-9, width:sw, height:sw, fill:it.fill || it.color, stroke:it.border||"none", "stroke-width":it.border?0.8:0 }));
+      svg.appendChild(el("text", { x:x+sw+5, y:yPos, fill:C.text }, it.label));
+    }
+    x += widths[idx] + gap;
+  });
+}
+
+// Compute flush-left x coordinate matching the left edge of the widest right-aligned y-axis tick label
+function unitFlushX(marginLeft, maxTickNum) {
+  const approxW = fmtNum(maxTickNum).length * 7.2;
+  return Math.max(4, marginLeft - 8 - approxW);
+}
+
+function downloadSvg(containerId, filename) {
+  const svgNode = document.querySelector(`#${containerId} svg`);
+  if (!svgNode) return;
+  const clone = svgNode.cloneNode(true);
+  clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+  clone.style.background = "#FFFFFF";
+  const styleEl = document.createElementNS(NS, "style");
+  styleEl.textContent = "text { font-family: Helvetica, Arial, sans-serif; font-size: 13px; fill: #333333; }";
+  clone.insertBefore(styleEl, clone.firstChild);
+  const blob = new Blob([new XMLSerializer().serializeToString(clone)], { type: "image/svg+xml;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+const state = { gas:4.5, g2mode:"prod", g3metric:"tco", mMetric:"tco", mPolicy:"both" };
+
+// ============================================================================
+// FIGURE 1: HISTORICAL ASP, BoP (bottom), STACK (mid), INSTALL (grey top)
+// ============================================================================
+function renderFig1() {
+  const W = 900, H = 365, m = { t:32, r:20, b:86, l:62 };
+  const iw = W-m.l-m.r, ih = H-m.t-m.b;
+  const maxV = 5000, ticks = [0, 1000, 2000, 3000, 4000, 5000];
+  const yS = v => m.t + ih - (v/maxV)*ih;
+  const slotW = iw / HIST.length, barW = slotW * 0.8; // Exact 0.8 bar width, no outlines
+  const svg = el("svg", { viewBox:`0 0 ${W} ${H}`, class:"w-full h-auto bg-white" });
+  const defs = el("defs");
+  addHatchDef(defs, "h-bop", C.blue);
+  addHatchDef(defs, "h-stk", C.teal);
+  addHatchDef(defs, "h-inst", C.grey);
+  svg.appendChild(defs);
+
+  // Horizontal y-axis unit label above top gridline, flush left with axis numbers
+  svg.appendChild(el("text", { x:unitFlushX(m.l, 5000), y:m.t - 12, "text-anchor":"start", fill:C.text }, "$/kW"));
+
+  // Light-grey horizontal gridlines only + thin grey baseline at 0
+  ticks.forEach(v => {
+    const yy = yS(v);
+    svg.appendChild(el("line", { x1:m.l, x2:W-m.r, y1:yy, y2:yy, stroke: v===0 ? C.axis : C.grid, "stroke-width":1 }));
+    svg.appendChild(el("text", { x:m.l-8, y:yy+4, "text-anchor":"end", fill:C.text }, fmtNum(v)));
+  });
+
+  // Bar chart rule: tick marks at EVERY category boundary including outer edges
+  for (let i = 0; i <= HIST.length; i++) {
+    const bx = m.l + i * slotW;
+    svg.appendChild(el("line", { x1:bx, x2:bx, y1:yS(0), y2:yS(0)+5, stroke:C.axis, "stroke-width":1 }));
+  }
+
+  // Stacked bars: Dominant series (BoP) at bottom, Stack middle, Grey (Install) on top; width 0.8; no outlines; solid fills (estimates marked "(est)" on x-axis)
+  HIST.forEach((d,i) => {
+    const x = m.l + i*slotW + (slotW - barW)/2;
+    const xMid = m.l + (i + 0.5)*slotW;
+    const y0 = yS(0), yBop = yS(d.bop), yProd = yS(d.bop + d.stack), yTot = yS(d.bop + d.stack + d.inst);
+    const tipHtml = `<b>${d.p}</b><br/>Product ASP: $${fmtNum(d.asp)}/kW<br/>BoP COGS: $${fmtNum(d.bop)}/kW | Stack COGS: $${fmtNum(d.stack)}/kW<br/>Install Cost (GAAP): $${fmtNum(d.inst)}/kW`;
+
+    [
+      el("rect", { x, y:yBop,  width:barW, height:y0-yBop,    fill:C.blue, stroke:"none" }),
+      el("rect", { x, y:yProd, width:barW, height:yBop-yProd, fill:C.teal, stroke:"none" }),
+      el("rect", { x, y:yTot,  width:barW, height:yProd-yTot, fill:C.grey, stroke:"none" })
+    ].forEach(r => { r.addEventListener("mousemove", e=>showTip(e, tipHtml)); r.addEventListener("mouseleave", hideTip); svg.appendChild(r); });
+
+    svg.appendChild(el("text", { x:xMid, y:yS(0)+20, "text-anchor":"middle", fill:C.text }, d.p));
+  });
+
+  // Product ASP line: 2 pt Total/Reference (#52514E, reserving #E34948 exclusively for OCGT), NO markers; solid 2018-2023 (audited), dashed 2023-Q3 26 (est.)
+  const auditedPts = HIST.slice(0, 6).map((d,i) => `${i===0?"M":"L"}${(m.l+(i+0.5)*slotW).toFixed(1)},${yS(d.asp).toFixed(1)}`).join(" ");
+  const estPts = HIST.slice(5).map((d,i) => `${i===0?"M":"L"}${(m.l+(i+5+0.5)*slotW).toFixed(1)},${yS(d.asp).toFixed(1)}`).join(" ");
+  svg.appendChild(el("path", { d:auditedPts, fill:"none", stroke:C.ref, "stroke-width":2 }));
+  svg.appendChild(el("path", { d:estPts,     fill:"none", stroke:C.ref, "stroke-width":2, "stroke-dasharray":"5,4" }));
+
+  // Centred x-axis title
+  svg.appendChild(el("text", { x:m.l + iw/2, y:yS(0)+42, "text-anchor":"middle", fill:C.text }, "Fiscal period"));
+
+  // One centred legend row below chart, square swatches, no frame
+  drawLegend(svg, [
+    { label:"BoP COGS", color:C.blue },
+    { label:"Stack COGS", color:C.teal },
+    { label:"Install cost (GAAP)", color:C.grey },
+    { label:"Product ASP (10-K)", type:"line", color:C.ref },
+    { label:"Product ASP (est.)", type:"line", color:C.ref, dash:"5,4" }
+  ], H - 14, W / 2);
+
+  document.getElementById("fig1").innerHTML = "";
+  document.getElementById("fig1").appendChild(svg);
+}
+
+// ============================================================================
+// FIGURE 2: WRIGHT'S LAW FUTURE COST PROJECTIONS (LIGHT-TO-DARK BLUE RAMP)
+// ============================================================================
+function renderFig2() {
+  const isAllIn = state.g2mode === "allin";
+  document.getElementById("fig2-note").textContent = isAllIn
+    ? "Source: Model projections anchored to Q3 2026 GAAP Product COGS ($2,143/kW = $600 Stack + $1,543 BoP) plus BNEF-aligned $1,350/kW site BoP, 5% N+1, and $400/kW development across 3.52 cumulative doublings (3.15 → 36.2 GW). Ordered scenarios use a light-to-dark blue ramp."
+    : "Source: Split Stack + BoP Wright’s Law from Q3 2026 GAAP Product COGS ($2,143/kW at $3,450/kW ASP; Q0 = 3.15 GW gross cumulative → 36.2 GW in 2035). Low LR: 14% Stack / 6% BoP (8.1% blended); Medium LR: 20% / 11% (13.3%); High LR: 26% / 15% (17.7%). Ordered scenarios use a light-to-dark blue ramp.";
+
+  const W = 660, H = 370, m = { t:32, r:76, b:84, l:62 };
+  const iw = W-m.l-m.r, ih = H-m.t-m.b;
+  const maxV = isAllIn ? 4500 : 2500;
+  const ticks = isAllIn ? [0, 1000, 2000, 3000, 4000] : [0, 500, 1000, 1500, 2000, 2500];
+  const xS = y => m.l + ((y - 2026) / 9) * iw;
+  const yS = v => m.t + ih - (v / maxV) * ih;
+  const svg = el("svg", { viewBox:`0 0 ${W} ${H}`, class:"w-full h-auto bg-white" });
+
+  // Horizontal unit label above top gridline, flush left with axis numbers
+  svg.appendChild(el("text", { x:unitFlushX(m.l, ticks[ticks.length-1]), y:m.t - 12, "text-anchor":"start", fill:C.text }, "$/kW"));
+
+  ticks.forEach(v => {
+    const yy = yS(v);
+    svg.appendChild(el("line", { x1:m.l, x2:W-m.r, y1:yy, y2:yy, stroke: v===0 ? C.axis : C.grid, "stroke-width":1 }));
+    svg.appendChild(el("text", { x:m.l-8, y:yy+4, "text-anchor":"end", fill:C.text }, fmtNum(v)));
+  });
+
+  // Line chart rule: ticks ON data points, under labels ONLY (starts at first year 2026, interval 3 yrs -> 2026, 2029, 2032, 2035)
+  [2026, 2029, 2032, 2035].forEach(y => {
+    const xx = xS(y);
+    svg.appendChild(el("line", { x1:xx, x2:xx, y1:yS(0), y2:yS(0)+5, stroke:C.axis, "stroke-width":1 }));
+    svg.appendChild(el("text", { x:xx, y:yS(0)+20, "text-anchor":"middle", fill:C.text }, String(y)));
+  });
+
+  // Lines: 2 pt, NO markers, ordered light-to-dark blue ramp
+  [LR_ROWS[2], LR_ROWS[1], LR_ROWS[0]].forEach(cfg => {
+    const pts = YEARS.map(y => {
+      const c = getCOGS(cfg, y);
+      const v = isAllIn ? (c.tot + 1350)*1.05 + 400 : c.tot;
+      return { y, v, c };
+    });
+    svg.appendChild(el("path", {
+      d: pts.map((p,i)=>`${i===0?"M":"L"}${xS(p.y).toFixed(1)},${yS(p.v).toFixed(1)}`).join(" "),
+      fill:"none", stroke:cfg.rampCol, "stroke-width":2
+    }));
+    // Invisible hover hit-targets (zero visible markers)
+    pts.forEach(p => {
+      const hit = el("circle", { cx:xS(p.y), cy:yS(p.v), r:7, fill:"transparent", class:"cursor-pointer" });
+      hit.addEventListener("mousemove", e => showTip(e, `<b>${cfg.label} (${p.y})</b><br/>${isAllIn?"All-In Floor":"Product COGS"}: $${fmtNum(p.v)}/kW<br/>Cum. volume: ${CUM[p.y].toFixed(1)} GW`));
+      hit.addEventListener("mouseleave", hideTip);
+      svg.appendChild(hit);
+    });
+    const last = pts[pts.length-1];
+    svg.appendChild(el("text", { x:xS(2035)+8, y:yS(last.v)+4, fill:C.ref }, `$${fmtNum(last.v)}`));
+  });
+
+  svg.appendChild(el("text", { x:m.l + iw/2, y:yS(0)+42, "text-anchor":"middle", fill:C.text }, "Year"));
+
+  drawLegend(svg, [
+    { label:"Low LR (8.1%)",    color:C.blueLight },
+    { label:"Medium LR (13.3%)",color:C.blueMid },
+    { label:"High LR (17.7%)",  color:C.blueDark }
+  ], H - 14, W / 2);
+
+  document.getElementById("fig2").innerHTML = "";
+  document.getElementById("fig2").appendChild(svg);
+}
+
+// ============================================================================
+// FIGURE 3: TODAY'S 2026 COST COMPARISON (ICE / CCGT / OCGT / FUEL CELL)
+// ============================================================================
+function renderFig3() {
+  const metric = state.g3metric, gas = state.gas;
+  const avgCfg = LR_ROWS[1];
+  const items = [
+    { lbl:"Engine (ICE)",        ...compGenTCO(COMPS[2], "high", gas), col:C.amber, hatch:false },
+    { lbl:"On-Site CCGT",        ...compGenTCO(COMPS[1], "high", gas), col:C.indigo, hatch:false },
+    { lbl:"OCGT (Aero)",         ...compGenTCO(COMPS[0], "high", gas), col:C.red, hatch:false },
+    { lbl:"Bloom SOFC (Unsub)",  ...bloomGenTCO(avgCfg, 2026, gas, false), col:C.blue, hatch:false },
+    { lbl:"Bloom SOFC (US §48E)",...bloomGenTCO(avgCfg, 2026, gas, true),  col:C.blue, hatch:true }
+  ];
+
+  document.getElementById("fig3-note").textContent = metric === "tco"
+    ? `Sources: EIA/Sargent & Lundy (inflated to 2026$), GridLab/EFG Sept 2025 IRP Tracker, Bloom Q3 2026 10-Q ($3,450/kW ASP), and BNEF on-site generator benchmarks (excluding BESS). Assumes 2026 current AI-boom (High) pricing, $${gas.toFixed(2)}/MMBtu gas (HHV), 15-year commercial PPA, 10% WACC, 90% CF. Hatched bar reflects OBBBA IRC §48E 25% net effective ITC (30% statutory).`
+    : `Sources: Same as above. Shows 2026 current AI-boom (High) all-in generator CapEx ($/kW) including site BoP, N+1 redundancy, and development (excluding BESS). Hatched bar reflects net customer CapEx after OBBBA IRC §48E 25% net effective ITC.`;
+
+  const W = 720, H = 360, m = { t:32, r:20, b:86, l:62 };
+  const iw = W-m.l-m.r, ih = H-m.t-m.b;
+  const maxV = metric === "tco" ? Math.ceil(Math.max(...items.map(d=>d.lcoe))/25)*25 + 15 : 6000;
+  const ticks = metric === "tco"
+    ? Array.from({length: Math.floor(maxV/25)+1}, (_,i)=>i*25)
+    : [0, 1000, 2000, 3000, 4000, 5000, 6000];
+  const yS = v => m.t + ih - (v/maxV)*ih;
+  const slotW = iw / items.length, barW = slotW * 0.8;
+  const svg = el("svg", { viewBox:`0 0 ${W} ${H}`, class:"w-full h-auto bg-white" });
+  const defs = el("defs");
+  addHatchDef(defs, "f3-cap", C.blue);
+  addHatchDef(defs, "f3-fuel", C.amber);
+  addHatchDef(defs, "f3-om", C.grey);
+  svg.appendChild(defs);
+
+  // Horizontal y-axis unit label above top gridline, flush left with axis numbers
+  svg.appendChild(el("text", { x:unitFlushX(m.l, ticks[ticks.length-1]), y:m.t - 12, "text-anchor":"start", fill:C.text }, metric === "tco" ? "$/MWh" : "$/kW"));
+
+  ticks.forEach(v => {
+    const yy = yS(v);
+    svg.appendChild(el("line", { x1:m.l, x2:W-m.r, y1:yy, y2:yy, stroke: v===0 ? C.axis : C.grid, "stroke-width":1 }));
+    svg.appendChild(el("text", { x:m.l-8, y:yy+4, "text-anchor":"end", fill:C.text }, fmtNum(v)));
+  });
+
+  // Bar ticks at every category boundary including outer edges
+  for (let i = 0; i <= items.length; i++) {
+    const bx = m.l + i * slotW;
+    svg.appendChild(el("line", { x1:bx, x2:bx, y1:yS(0), y2:yS(0)+5, stroke:C.axis, "stroke-width":1 }));
+  }
+
+  items.forEach((d,i) => {
+    const x = m.l + i*slotW + (slotW - barW)/2, xMid = m.l + (i+0.5)*slotW;
+    if (metric === "tco") {
+      // Stacked bars: Dominant (CapEx) at bottom, Fuel middle, Grey (O&M) on top
+      const y0 = yS(0), yCap = yS(d.lCap), yCF = yS(d.lCap + d.lFuel), yTot = yS(d.lcoe);
+      const tipH = `<b>${d.lbl} (2026)</b><br/>Total LCOE: $${d.lcoe.toFixed(1)}/MWh<br/>CapEx $${d.lCap.toFixed(1)} | Fuel $${d.lFuel.toFixed(1)} | O&amp;M $${d.lOM.toFixed(1)}`;
+      [
+        el("rect", { x, y:yCap, width:barW, height:y0-yCap,   fill:d.hatch?"url(#f3-cap)":C.blue,  stroke:"none" }),
+        el("rect", { x, y:yCF,  width:barW, height:yCap-yCF,  fill:d.hatch?"url(#f3-fuel)":C.amber, stroke:"none" }),
+        el("rect", { x, y:yTot, width:barW, height:yCF-yTot,  fill:d.hatch?"url(#f3-om)":C.grey,   stroke:"none" })
+      ].forEach(r => { r.addEventListener("mousemove", e=>showTip(e, tipH)); r.addEventListener("mouseleave", hideTip); svg.appendChild(r); });
+      svg.appendChild(el("text", { x:xMid, y:yTot - 6, "text-anchor":"middle", fill:C.text }, `$${d.lcoe.toFixed(1)}`));
+    } else {
+      const y0 = yS(0), yTop = yS(d.capex);
+      const r = el("rect", { x, y:yTop, width:barW, height:y0-yTop, fill:d.hatch?"url(#f3-cap)":d.col, stroke:"none" });
+      r.addEventListener("mousemove", e=>showTip(e, `<b>${d.lbl} (2026)</b><br/>Generator CapEx: $${fmtNum(d.capex)}/kW`));
+      r.addEventListener("mouseleave", hideTip);
+      svg.appendChild(r);
+      svg.appendChild(el("text", { x:xMid, y:yTop - 6, "text-anchor":"middle", fill:C.text }, `$${fmtNum(d.capex)}`));
+    }
+    svg.appendChild(el("text", { x:xMid, y:yS(0)+20, "text-anchor":"middle", fill:C.text }, d.lbl));
+  });
+
+  svg.appendChild(el("text", { x:m.l + iw/2, y:yS(0)+42, "text-anchor":"middle", fill:C.text }, "On-site generator technology"));
+
+  if (metric === "tco") {
+    drawLegend(svg, [
+      { label:"Generator CapEx", color:C.blue },
+      { label:`Fuel ($${gas.toFixed(2)}/MMBtu)`, color:C.amber },
+      { label:"O&M / stack swaps", color:C.grey },
+      { label:"US §48E ITC (25% net, hatched)", fill:"url(#f3-cap)", border:C.blue }
+    ], H - 14, W / 2);
+  } else {
+    drawLegend(svg, [
+      { label:"Engine (ICE)", color:C.amber },
+      { label:"On-Site CCGT", color:C.indigo },
+      { label:"OCGT (Aero)", color:C.red },
+      { label:"Bloom SOFC (Unsub)", color:C.blue },
+      { label:"Bloom SOFC (US §48E, hatched)", fill:"url(#f3-cap)", border:C.blue }
+    ], H - 14, W / 2);
+  }
+
+  document.getElementById("fig3").innerHTML = "";
+  document.getElementById("fig3").appendChild(svg);
+}
+
+// ============================================================================
+// FIGURE 4: FULL 3x3 SCENARIO MATRIX (9 CHARTS, SHARED Y-AXIS, HOUSE STYLE)
+// ============================================================================
+function renderFig4() {
+  const metric = state.mMetric, policy = state.mPolicy, gas = state.gas;
+  const maxV = metric === "tco" ? (gas >= 7 ? 175 : 150) : 6000;
+  const ticks = metric === "tco"
+    ? (gas >= 7 ? [0, 50, 100, 150] : [0, 50, 100, 150])
+    : [0, 1500, 3000, 4500, 6000];
+  const unit = metric === "tco" ? "$/MWh" : "$/kW";
+
+  const root = document.getElementById("fig4-grid");
+  root.innerHTML = "";
+
+  LR_ROWS.forEach(row => {
+    const rowDiv = document.createElement("div");
+    rowDiv.className = "space-y-2";
+
+    const rowLbl = document.createElement("div");
+    rowLbl.className = "text-[13px] font-bold text-[#333333] pb-1 border-b border-[#E5E5E5]";
+    rowLbl.textContent = `${row.label} — 2035 Product COGS: $${fmtNum(getCOGS(row, 2035).tot)}/kW`;
+    rowDiv.appendChild(rowLbl);
+
+    const grid3 = document.createElement("div");
+    grid3.className = "grid grid-cols-1 lg:grid-cols-3 gap-5";
+
+    COMP_COLS.forEach(col => {
+      const wrap = document.createElement("div");
+      wrap.className = "min-w-0 space-y-1";
+
+      const subCap = document.createElement("div");
+      subCap.className = "text-xs font-semibold text-[#52514E]";
+      subCap.textContent = `${row.short} × ${col.title}`;
+      wrap.appendChild(subCap);
+
+      const W = 330, H = 225, m = { t:26, r:14, b:38, l:50 };
+      const iw = W-m.l-m.r, ih = H-m.t-m.b;
+      const xS = y => m.l + ((y - 2026) / 9) * iw;
+      const yS = v => m.t + ih - (v / maxV) * ih;
+      const svg = el("svg", { viewBox:`0 0 ${W} ${H}`, class:"w-full h-auto bg-white" });
+
+      // Horizontal y-axis unit label above top gridline, flush left with axis numbers
+      svg.appendChild(el("text", { x:unitFlushX(m.l, ticks[ticks.length-1]), y:m.t - 10, "text-anchor":"start", fill:C.text }, unit));
+
+      ticks.forEach(v => {
+        const yy = yS(v);
+        svg.appendChild(el("line", { x1:m.l, x2:W-m.r, y1:yy, y2:yy, stroke: v===0 ? C.axis : C.grid, "stroke-width":1 }));
+        svg.appendChild(el("text", { x:m.l-7, y:yy+4, "text-anchor":"end", fill:C.text }, fmtNum(v)));
+      });
+
+      // Line chart rule: ticks on data points, under labels only (starts at first year 2026, interval 3 yrs)
+      [2026, 2029, 2032, 2035].forEach(y => {
+        const xx = xS(y);
+        svg.appendChild(el("line", { x1:xx, x2:xx, y1:yS(0), y2:yS(0)+5, stroke:C.axis, "stroke-width":1 }));
+        svg.appendChild(el("text", { x:xx, y:yS(0)+19, "text-anchor":"middle", fill:C.text }, String(y)));
+      });
+
+      const cVals = COMPS.map(c => {
+        const t = compGenTCO(c, col.key, gas);
+        return { ...c, v: metric === "capex" ? t.capex : t.lcoe };
+      });
+      const uPts = YEARS.map(y => { const t = bloomGenTCO(row, y, gas, false); return { y, v: metric==="capex"?t.capex:t.lcoe }; });
+      const iPts = YEARS.map(y => { const t = bloomGenTCO(row, y, gas, true);  return { y, v: metric==="capex"?t.capex:t.lcoe, itc:t.itc }; });
+
+      // Competitor lines: 2 pt solid, NO markers
+      cVals.forEach(c => {
+        svg.appendChild(el("line", { x1:m.l, x2:W-m.r, y1:yS(c.v), y2:yS(c.v), stroke:c.col, "stroke-width":2 }));
+      });
+
+      const fmt = v => metric==="capex" ? `$${fmtNum(v)}/kW` : `$${v.toFixed(1)}/MWh`;
+
+      // Bloom Unsubsidized: 2 pt solid Clear Blue, NO markers
+      if (policy !== "itc") {
+        svg.appendChild(el("path", { d:uPts.map((p,i)=>`${i===0?"M":"L"}${xS(p.y).toFixed(1)},${yS(p.v).toFixed(1)}`).join(" "), fill:"none", stroke:C.blue, "stroke-width":2 }));
+        uPts.forEach(p => {
+          const hit = el("circle", { cx:xS(p.y), cy:yS(p.v), r:6, fill:"transparent", class:"cursor-pointer" });
+          hit.addEventListener("mousemove", e => showTip(e, `<b>${row.short} × ${col.title} (${p.y})</b><br/>Bloom Unsub: ${fmt(p.v)}<br/>OCGT ${fmt(cVals[0].v)} | CCGT ${fmt(cVals[1].v)} | ICE ${fmt(cVals[2].v)}`));
+          hit.addEventListener("mouseleave", hideTip); svg.appendChild(hit);
+        });
+      }
+
+      // Bloom US §48E ITC: 2 pt dashed Clear Blue (parent colour), NO markers
+      if (policy !== "unsub") {
+        svg.appendChild(el("path", { d:iPts.map((p,i)=>`${i===0?"M":"L"}${xS(p.y).toFixed(1)},${yS(p.v).toFixed(1)}`).join(" "), fill:"none", stroke:C.blue, "stroke-width":2, "stroke-dasharray":"5,4" }));
+        iPts.forEach(p => {
+          const hit = el("circle", { cx:xS(p.y), cy:yS(p.v), r:6, fill:"transparent", class:"cursor-pointer" });
+          hit.addEventListener("mousemove", e => showTip(e, `<b>${row.short} × ${col.title} (${p.y})</b><br/>Bloom §48E (${(p.itc*100).toFixed(1)}%): ${fmt(p.v)}<br/>OCGT ${fmt(cVals[0].v)} | CCGT ${fmt(cVals[1].v)} | ICE ${fmt(cVals[2].v)}`));
+          hit.addEventListener("mouseleave", hideTip); svg.appendChild(hit);
+        });
+        // Short grey annotation for §48E cliff on top-left chart only to avoid clutter
+        if (row.id === "High_LR" && col.key === "high") {
+          svg.appendChild(el("text", { x:xS(2033)-4, y:yS(iPts[7].v)+16, "text-anchor":"end", fill:C.axis }, "§48E step-down"));
+        }
+      }
+
+      // Centred x-axis title
+      svg.appendChild(el("text", { x:m.l + iw/2, y:H-4, "text-anchor":"middle", fill:C.text }, "Year"));
+      wrap.appendChild(svg);
+
+      grid3.appendChild(wrap);
+    });
+
+    rowDiv.appendChild(grid3);
+    root.appendChild(rowDiv);
+  });
+
+  // One centred legend row below the matrix, square swatches, no frame
+  const legItems = [
+    ...(policy !== "itc"   ? [{ lbl:"Bloom SOFC (Unsubsidized)", col:C.blue, dash:false }] : []),
+    ...(policy !== "unsub" ? [{ lbl:"Bloom SOFC (US §48E ITC, dashed)", col:C.blue, dash:true }] : []),
+    { lbl:"OCGT (Aero)", col:C.red, dash:false },
+    { lbl:"On-Site CCGT", col:C.indigo, dash:false },
+    { lbl:"Engine (ICE)", col:C.amber, dash:false }
+  ];
+  document.getElementById("fig4-legend").innerHTML = legItems.map(it => `
+    <span class="inline-flex items-center gap-2">
+      ${it.dash
+        ? `<span class="inline-block w-4 border-t-2 border-dashed" style="border-color:${it.col}"></span>`
+        : `<span class="inline-block w-2.5 h-2.5" style="background:${it.col}"></span>`}
+      <span>${it.lbl}</span>
+    </span>
+  `).join("");
+
+  document.getElementById("fig4-note").textContent =
+    `Sources: Bloom Energy 10-K/10-Q filings, EIA/Sargent & Lundy (2026$), GridLab/EFG (2025), and BNEF on-site generator benchmarks (no BESS). ` +
+    `Assumes 15-year commercial PPA tenor, 10% WACC, 90% CF, $${gas.toFixed(2)}/MMBtu delivered gas (HHV), Bloom 2026 actual ASP ($3,450/kW) transitioning to 35% Product GM from 2027, and OBBBA IRC §48E net effective ITC (25% 2026–2033, 18.75% in 2034, 12.5% in 2035).`;
+}
+
+function renderAll() { renderFig2(); renderFig3(); renderFig4(); }
+
+document.querySelectorAll(".ctrl-btn").forEach(btn => btn.addEventListener("click", () => {
+  const g = btn.dataset.g, v = btn.dataset.v;
+  document.querySelectorAll(`.ctrl-btn[data-g="${g}"]`).forEach(b => b.dataset.active = "false");
+  btn.dataset.active = "true";
+  state[g] = g === "gas" ? parseFloat(v) : v;
+  renderAll();
+}));
+
+renderFig1();
+renderAll();
+</script>
+</body>
+</html>
