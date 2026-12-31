@@ -381,12 +381,17 @@
 
     function drawLegendSvg(svg, items, yPos, centerX) {
       const gap = 18;
-      const widths = items.map(it => 20 + it.label.length * 6.5);
+      const widths = items.map(it => (it.type === "dot" ? 15 : 20) + it.label.length * 6.5);
       const totalW = widths.reduce((a, b) => a + b, 0) + gap * (items.length - 1);
       let x = centerX - totalW / 2;
       items.forEach((it, idx) => {
-        svg.appendChild(el("line", { x1: x, x2: x + 15, y1: yPos - 4, y2: yPos - 4, stroke: it.color, "stroke-width": 2, "stroke-dasharray": it.dash || "" }));
-        svg.appendChild(el("text", { x: x + 20, y: yPos, fill: C.text }, it.label));
+        if (it.type === "dot") {
+          svg.appendChild(el("circle", { cx: x + 5, cy: yPos - 4, r: 4.5, fill: it.color }));
+          svg.appendChild(el("text", { x: x + 15, y: yPos, fill: C.text }, it.label));
+        } else {
+          svg.appendChild(el("line", { x1: x, x2: x + 15, y1: yPos - 4, y2: yPos - 4, stroke: it.color, "stroke-width": 2, "stroke-dasharray": it.dash || "" }));
+          svg.appendChild(el("text", { x: x + 20, y: yPos, fill: C.text }, it.label));
+        }
         x += widths[idx] + gap;
       });
     }
@@ -448,10 +453,10 @@
         const q = isLog ? qStart * Math.pow(qEnd / qStart, t) : qStart + (qEnd - qStart) * t;
         fitPath.push(`${i === 0 ? "M" : "L"}${xS(q).toFixed(1)},${yS(activeFit.pred(q)).toFixed(1)}`);
       }
-      svg.appendChild(el("path", { d: fitPath.join(" "), fill: "none", stroke: C.bloom, "stroke-width": 2 }));
+      svg.appendChild(el("path", { d: fitPath.join(" "), fill: "none", stroke: C.blue, "stroke-width": 2 }));
 
       const endY = yS(activeFit.pred(qEnd));
-      svg.appendChild(el("text", { x: xS(qEnd) + 6, y: endY - 2, fill: C.bloom, "font-size": "12" }, `LR = ${activeFit.lr.toFixed(1)}%`));
+      svg.appendChild(el("text", { x: xS(qEnd) + 6, y: endY - 2, fill: C.blue, "font-size": "12" }, `LR = ${activeFit.lr.toFixed(1)}%`));
       svg.appendChild(el("text", { x: xS(qEnd) + 6, y: endY + 13, fill: C.axis, "font-size": "11" }, `R² = ${activeFit.r2.toFixed(3)}`));
 
       const offsets = {
@@ -480,7 +485,10 @@
         isLog ? "Cumulative gross deployment, GW (log₂ doubling scale)" : "Cumulative gross deployment (GW)"
       ));
 
-      drawLegendSvg(svg, [{ label: "Direct unit product cost (ex-install & period overhead)", color: C.bloom }], H - 14, W / 2);
+      drawLegendSvg(svg, [
+        { label: "Bloom direct unit cost (ex-install & overhead)", color: C.bloom, type: "dot" },
+        { label: "Wright’s Law OLS fit (26.3% LR)", color: C.blue, type: "line" }
+      ], H - 14, W / 2);
 
       const box = document.getElementById("fig0");
       box.innerHTML = "";
