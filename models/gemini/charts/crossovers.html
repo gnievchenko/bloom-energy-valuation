@@ -91,7 +91,7 @@
     table.xover-table td { padding: 6px 10px; border-bottom: 1px solid #E5E5E5; }
     table.xover-table tr.regime-sep td { border-top: 1.5px solid #D4D4D4; }
     .muted { color: #8A8A8A; }
-    .hit-fast { color: #15437D; font-weight: 700; }
+    .hit-fast { color: #267A24; font-weight: 700; }
 
     .tooltip-box {
       pointer-events: none; position: fixed; z-index: 50; display: none;
@@ -200,6 +200,7 @@
     const C = {
       red:       "#E34948",
       blue:      "#2A78D6",
+      bloom:     "#3CAD3A",
       amber:     "#EDA100",
       teal:      "#1BAF7A",
       indigo:    "#4A3AA7",
@@ -451,10 +452,10 @@
         const q = isLog ? qStart * Math.pow(qEnd / qStart, t) : qStart + (qEnd - qStart) * t;
         fitPath.push(`${i === 0 ? "M" : "L"}${xS(q).toFixed(1)},${yS(activeFit.pred(q)).toFixed(1)}`);
       }
-      svg.appendChild(el("path", { d: fitPath.join(" "), fill: "none", stroke: C.blue, "stroke-width": 2 }));
+      svg.appendChild(el("path", { d: fitPath.join(" "), fill: "none", stroke: C.bloom, "stroke-width": 2 }));
 
       const endY = yS(activeFit.pred(qEnd));
-      svg.appendChild(el("text", { x: xS(qEnd) + 6, y: endY - 2, fill: C.blue, "font-size": "12" }, `LR = ${activeFit.lr.toFixed(1)}%`));
+      svg.appendChild(el("text", { x: xS(qEnd) + 6, y: endY - 2, fill: C.bloom, "font-size": "12" }, `LR = ${activeFit.lr.toFixed(1)}%`));
       svg.appendChild(el("text", { x: xS(qEnd) + 6, y: endY + 13, fill: C.axis, "font-size": "11" }, `R² = ${activeFit.r2.toFixed(3)}`));
 
       const offsets = {
@@ -465,7 +466,7 @@
       activePts.forEach(d => {
         const cx = xS(d.q), cy = yS(d.c);
         const op = (hasMixed && d.est) ? "0.80" : "1";
-        const pt = el("circle", { cx, cy, r: 4.5, fill: C.blue, "fill-opacity": op, stroke: "none", style: "cursor:pointer" });
+        const pt = el("circle", { cx, cy, r: 4.5, fill: C.bloom, "fill-opacity": op, stroke: "none", style: "cursor:pointer" });
         const tag = d.est ? `${d.p} (est)` : d.p;
         pt.addEventListener("mousemove", e => showTip(e,
           `<b>${tag}</b> — ${d.src}<br/>` +
@@ -483,7 +484,7 @@
         isLog ? "Cumulative gross deployment, GW (log₂ doubling scale)" : "Cumulative gross deployment (GW)"
       ));
 
-      drawLegendSvg(svg, [{ label: "Direct unit product cost (ex-install & period overhead)", color: C.blue }], H - 14, W / 2);
+      drawLegendSvg(svg, [{ label: "Direct unit product cost (ex-install & period overhead)", color: C.bloom }], H - 14, W / 2);
 
       const box = document.getElementById("fig0");
       box.innerHTML = "";
@@ -503,7 +504,7 @@
           </thead>
           <tbody>
             <tr>
-              <td><b style="color:#2A78D6;">Direct Unit Product Cost (2016–23 Audited + 24–26 Overhead-Stripped)</b></td>
+              <td><b style="color:#267A24;">Direct Unit Product Cost (2016–23 Audited + 24–26 Overhead-Stripped)</b></td>
               <td class="num">2016–Q3 26 (n=11)</td>
               <td class="num">3.6×</td>
               <td class="num hit-fast">${activeFit.lr.toFixed(1)}%</td>
@@ -588,7 +589,7 @@
             });
             svg.appendChild(el("path", {
               d: pts.map((p, i) => `${i === 0 ? "M" : "L"}${xc.xS(p.q).toFixed(1)},${yS(p.v).toFixed(1)}`).join(" "),
-              fill: "none", stroke: C.blue, "stroke-width": 2
+              fill: "none", stroke: C.bloom, "stroke-width": 2
             }));
             hoverQs.forEach(q => {
               const r = bloomAtQ(row, q, gas, gm, 0);
@@ -611,7 +612,7 @@
             });
             svg.appendChild(el("path", {
               d: pts.map((p, i) => `${i === 0 ? "M" : "L"}${xc.xS(p.q).toFixed(1)},${yS(p.v).toFixed(1)}`).join(" "),
-              fill: "none", stroke: C.blue, "stroke-width": 2, "stroke-dasharray": "5,4"
+              fill: "none", stroke: C.bloom, "stroke-width": 2, "stroke-dasharray": "5,4"
             }));
             hoverQs.forEach(q => {
               const r = bloomAtQ(row, q, gas, gm, 0.25);
@@ -639,8 +640,8 @@
       });
 
       const legItems = [
-        ...(policy !== "itc"   ? [{ lbl: "Bloom SOFC (Unsubsidized)", col: C.blue, dash: false }] : []),
-        ...(policy !== "unsub" ? [{ lbl: "Bloom SOFC (US §48E 25% ITC)", col: C.blue, dash: true }] : []),
+        ...(policy !== "itc"   ? [{ lbl: "Bloom SOFC (Unsubsidized)", col: C.bloom, dash: false }] : []),
+        ...(policy !== "unsub" ? [{ lbl: "Bloom SOFC (US §48E 25% ITC)", col: C.bloom, dash: true }] : []),
         { lbl: "OCGT (Aero)",  col: C.red,    dash: false },
         { lbl: "On-Site CCGT", col: C.indigo, dash: false },
         { lbl: "Engine (ICE)", col: C.amber,  dash: false }
@@ -707,7 +708,7 @@
       });
       tbl.innerHTML = head + `<tbody>${body}</tbody>`;
       document.getElementById("table-note").textContent =
-        `Numbers in parentheses show cumulative doublings required from end-2026E Q0 = 3.20 GW (e.g., 2.0× = 12.8 GW; 3.0× = 25.6 GW). Bold blue entries denote parity reachable within ≤ 35 GW cumulative deployment.`;
+        `Numbers in parentheses show cumulative doublings required from end-2026E Q0 = 3.20 GW (e.g., 2.0× = 12.8 GW; 3.0× = 25.6 GW). Bold green entries denote parity reachable within ≤ 35 GW cumulative deployment.`;
     }
 
     function renderAll() {
