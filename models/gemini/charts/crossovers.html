@@ -153,15 +153,14 @@
 
     <section>
       <div class="sec-head">
-        <div class="chart-caption-title" id="fig0-title">Figure 1. Empirical Wright’s Law curve: Bloom Energy product cost (excluding installation) vs. cumulative deployment, FY2018–Q3 2026</div>
+        <div class="chart-caption-title" id="fig0-title">Figure 1. Empirical Wright’s Law curve: Bloom Energy product cost (ex-installation, Real 2026 USD) vs. cumulative deployment, FY2016–Q3 2026</div>
         <div class="ctrl-group">
           <button class="ctrl-btn" data-g="eScale" data-v="loglog" data-active="true">Log–Log</button>
           <button class="ctrl-btn" data-g="eScale" data-v="linear" data-active="false">Linear</button>
-          <button class="ctrl-btn" data-g="eBasis" data-v="nominal" data-active="true">Nominal USD (10-K)</button>
-          <button class="ctrl-btn" data-g="eBasis" data-v="real26" data-active="false">Real 2026 USD (CPI)</button>
           <button class="ctrl-btn" data-g="eSeries" data-v="both" data-active="true">GAAP + Mgmt Cost</button>
-          <button class="ctrl-btn" data-g="eSeries" data-v="gaap" data-active="false">GAAP Only</button>
-          <button class="ctrl-btn" onclick="downloadSvg('fig0', 'figure1_bloom_empirical_wrights_law.svg')">Download SVG</button>
+          <button class="ctrl-btn" data-g="eSeries" data-v="gaap" data-active="false">GAAP Only (2018–26)</button>
+          <button class="ctrl-btn" data-g="eSeries" data-v="mgmt" data-active="false">Mgmt Only (2016–23)</button>
+          <button class="ctrl-btn" onclick="downloadSvg('fig0', 'figure1_bloom_empirical_wrights_law_real2026.svg')">Download SVG</button>
         </div>
       </div>
       <div class="fig1-box"><div id="fig0"></div></div>
@@ -304,15 +303,17 @@
     }
 
     const EMP_HIST = [
-      { p: "2018",  est: false, q: 0.331, gaap: 3476.8, mgmt: 3372, cpi: 251.1 },
-      { p: "2019",  est: false, q: 0.450, gaap: 3647.2, mgmt: 2881, cpi: 255.7 },
-      { p: "2020",  est: false, q: 0.583, gaap: 2509.2, mgmt: 2368, cpi: 258.8 },
-      { p: "2021",  est: false, q: 0.771, gaap: 2510.1, mgmt: 2351, cpi: 271.0 },
-      { p: "2022",  est: false, q: 0.999, gaap: 2701.4, mgmt: 2453, cpi: 292.7 },
-      { p: "2023",  est: false, q: 1.267, gaap: 2349.4, mgmt: 2108, cpi: 304.7 },
-      { p: "2024",  est: true,  q: 1.573, gaap: 2243.6, mgmt: null, cpi: 313.7 },
-      { p: "2025",  est: true,  q: 2.010, gaap: 2269.3, mgmt: null, cpi: 321.5 },
-      { p: "Q3 26", est: true,  q: 2.782, gaap: 2143.3, mgmt: null, cpi: 329.5 }
+      { p: "2016",  est: false, q: 0.235, gaap: null,   mgmt: 4519.0, cpi: 240.0 },
+      { p: "2017",  est: false, q: 0.297, gaap: null,   mgmt: 3363.0, cpi: 245.1 },
+      { p: "2018",  est: false, q: 0.378, gaap: 3476.8, mgmt: 3372.0, cpi: 251.1 },
+      { p: "2019",  est: false, q: 0.497, gaap: 3647.2, mgmt: 2881.0, cpi: 255.7 },
+      { p: "2020",  est: false, q: 0.630, gaap: 2509.2, mgmt: 2368.0, cpi: 258.8 },
+      { p: "2021",  est: false, q: 0.818, gaap: 2510.1, mgmt: 2351.0, cpi: 271.0 },
+      { p: "2022",  est: false, q: 1.046, gaap: 2701.4, mgmt: 2453.0, cpi: 292.7 },
+      { p: "2023",  est: false, q: 1.314, gaap: 2349.4, mgmt: 2108.0, cpi: 304.7 },
+      { p: "2024",  est: true,  q: 1.620, gaap: 2243.6, mgmt: null,   cpi: 313.7 },
+      { p: "2025",  est: true,  q: 2.057, gaap: 2269.3, mgmt: null,   cpi: 321.5 },
+      { p: "Q3 26", est: true,  q: 2.829, gaap: 2143.3, mgmt: null,   cpi: 329.5 }
     ];
     const CPI_26 = 329.5;
 
@@ -340,7 +341,7 @@
       return { a, b, c1: Math.exp(a), r2, lr, lrLo, lrHi, pred: q => Math.exp(a) * Math.pow(q, b) };
     }
 
-    const state = { scale: "log2", gas: 4.5, gm: 0.35, policy: "both", f1mode: "cogs", eScale: "loglog", eBasis: "nominal", eSeries: "both" };
+    const state = { scale: "log2", gas: 4.5, gm: 0.35, policy: "both", f1mode: "cogs", eScale: "loglog", eSeries: "both" };
     const NS = "http://www.w3.org/2000/svg";
     const el = (t, a = {}, tx = null) => {
       const n = document.createElementNS(NS, t);
@@ -411,11 +412,11 @@
 
     function renderEmpiricalWright() {
       const isLog = state.eScale === "loglog";
-      const isReal = state.eBasis === "real26";
-      const showMgmt = state.eSeries === "both";
-      const mult = d => isReal ? (CPI_26 / d.cpi) : 1.0;
+      const showGaap = state.eSeries !== "mgmt";
+      const showMgmt = state.eSeries !== "gaap";
+      const mult = d => CPI_26 / d.cpi;
 
-      const gaapAll = EMP_HIST.map(d => ({ ...d, c: d.gaap * mult(d) }));
+      const gaapAll = EMP_HIST.filter(d => d.gaap !== null).map(d => ({ ...d, c: d.gaap * mult(d) }));
       const gaapAud = gaapAll.filter(d => !d.est);
       const mgmtAud = EMP_HIST.filter(d => d.mgmt !== null).map(d => ({ ...d, c: d.mgmt * mult(d) }));
 
@@ -423,28 +424,28 @@
       const fitGaapAud = fitWrightOLS(gaapAud);
       const fitMgmtAud = fitWrightOLS(mgmtAud);
 
-      const W = 720, H = 395, pad = { t: 32, r: 96, b: 86, l: 64 };
+      const W = 720, H = 405, pad = { t: 32, r: 102, b: 86, l: 64 };
       const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
 
-      const qMin = isLog ? 0.25 : 0.0, qMax = isLog ? 4.0 : 3.0;
+      const qMin = isLog ? 0.20 : 0.0, qMax = isLog ? 3.20 : 3.0;
       const xS = q => isLog
         ? pad.l + (Math.log2(q / qMin) / Math.log2(qMax / qMin)) * iw
         : pad.l + ((q - qMin) / (qMax - qMin)) * iw;
       const xTicks = isLog
-        ? [0.25, 0.5, 1.0, 2.0, 4.0].map(q => ({ q, lbl: q < 1 ? q.toFixed(2).replace(/0$/, "") : q.toFixed(1) }))
+        ? [0.2, 0.4, 0.8, 1.6, 3.2].map(q => ({ q, lbl: q.toFixed(1) }))
         : [0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0].map(q => ({ q, lbl: q.toFixed(1) }));
 
       const yMin = isLog ? 1500 : 0;
-      const yMax = isReal ? 5000 : 4000;
+      const yMax = 7000;
       const yTicks = isLog
-        ? (isReal ? [1500, 2000, 2500, 3000, 4000, 5000] : [1500, 2000, 2500, 3000, 3500, 4000])
-        : (isReal ? [0, 1000, 2000, 3000, 4000, 5000] : [0, 1000, 2000, 3000, 4000]);
+        ? [1500, 2000, 3000, 4500, 7000]
+        : [0, 1000, 2000, 3000, 4000, 5000, 6000, 7000];
       const yS = v => isLog
         ? pad.t + ih - (Math.log(v / yMin) / Math.log(yMax / yMin)) * ih
         : pad.t + ih - ((v - yMin) / (yMax - yMin)) * ih;
 
       const svg = el("svg", { viewBox: `0 0 ${W} ${H}` });
-      svg.appendChild(el("text", { x: unitFlushX(pad.l, yMax), y: pad.t - 12, "text-anchor": "start", fill: C.text }, isReal ? "2026 $/kW" : "$/kW"));
+      svg.appendChild(el("text", { x: unitFlushX(pad.l, yMax), y: pad.t - 12, "text-anchor": "start", fill: C.text }, "2026 $/kW"));
 
       yTicks.forEach((v, idx) => {
         const yy = yS(v);
@@ -459,61 +460,73 @@
         svg.appendChild(el("text", { x: xx, y: baseLineY + 20, "text-anchor": "middle", fill: C.text }, tk.lbl));
       });
 
-      function drawFit(fit, qStart, qEnd, col, dash) {
+      const colGaap = C.blue;
+      const colMgmt = showGaap ? C.red : C.blue;
+
+      function drawFit(fit, qStart, qEnd, col) {
         const pts = [];
         for (let i = 0; i <= 40; i++) {
           const t = i / 40;
           const q = isLog ? qStart * Math.pow(qEnd / qStart, t) : qStart + (qEnd - qStart) * t;
           pts.push(`${i === 0 ? "M" : "L"}${xS(q).toFixed(1)},${yS(fit.pred(q)).toFixed(1)}`);
         }
-        svg.appendChild(el("path", { d: pts.join(" "), fill: "none", stroke: col, "stroke-width": 2, "stroke-dasharray": dash || "" }));
+        svg.appendChild(el("path", { d: pts.join(" "), fill: "none", stroke: col, "stroke-width": 2 }));
       }
 
-      drawFit(fitGaapAll, 0.30, 3.0, C.blue, "");
-      const gEndY = yS(fitGaapAll.pred(3.0));
-      svg.appendChild(el("text", { x: xS(3.0) + 6, y: gEndY - 2, fill: C.blue, "font-size": "12" }, `GAAP LR: ${fitGaapAll.lr.toFixed(1)}%`));
-      svg.appendChild(el("text", { x: xS(3.0) + 6, y: gEndY + 13, fill: C.axis, "font-size": "11" }, `R² = ${fitGaapAll.r2.toFixed(2)}`));
+      if (showGaap) {
+        drawFit(fitGaapAll, 0.36, 2.95, colGaap);
+        const gEndY = yS(fitGaapAll.pred(2.95));
+        svg.appendChild(el("text", { x: xS(2.95) + 6, y: gEndY - 2, fill: colGaap, "font-size": "12" }, `GAAP LR: ${fitGaapAll.lr.toFixed(1)}%`));
+        svg.appendChild(el("text", { x: xS(2.95) + 6, y: gEndY + 13, fill: C.axis, "font-size": "11" }, `R² = ${fitGaapAll.r2.toFixed(2)}`));
+      }
 
       if (showMgmt) {
-        drawFit(fitMgmtAud, 0.30, 1.45, C.red, "");
-        const mEndY = yS(fitMgmtAud.pred(1.45));
-        svg.appendChild(el("text", { x: xS(1.45) + 6, y: mEndY + 14, fill: C.red, "font-size": "12" }, `Mgmt LR: ${fitMgmtAud.lr.toFixed(1)}% (R²=${fitMgmtAud.r2.toFixed(2)})`));
+        drawFit(fitMgmtAud, 0.22, 1.40, colMgmt);
+        const mEndY = yS(fitMgmtAud.pred(1.40));
+        svg.appendChild(el("text", { x: xS(1.40) + 6, y: mEndY + 15, fill: colMgmt, "font-size": "12" }, `Mgmt LR: ${fitMgmtAud.lr.toFixed(1)}% (R²=${fitMgmtAud.r2.toFixed(2)})`));
       }
 
-      const labelOffsets = {
-        "2018":  [0, -10], "2019": [0, -10], "2020": [0, 16], "2021": [0, -10],
-        "2022":  [0, -10], "2023": [0, -10], "2024": [0, 16], "2025": [0, -10], "Q3 26": [-8, -10]
+      const gaapOffsets = {
+        "2018": [0, -10], "2019": [0, -10], "2020": [0, -10], "2021": [0, -10],
+        "2022": [0, -10], "2023": [0, -10], "2024": [0, 16], "2025": [0, -10], "Q3 26": [-10, -10]
       };
-      gaapAll.forEach(d => {
-        const cx = xS(d.q), cy = yS(d.c);
-        const op = d.est ? "0.80" : "1";
-        const pt = el("circle", { cx, cy, r: 4.5, fill: C.blue, "fill-opacity": op, stroke: "none", style: "cursor:pointer" });
-        const tag = d.est ? `${d.p} (est)` : d.p;
-        pt.addEventListener("mousemove", e => showTip(e,
-          `<b>${tag} — GAAP Product COGS (ex-Install)</b><br/>` +
-          `Cumulative Gross Deployed: ${d.q.toFixed(2)} GW<br/>` +
-          `Product COGS (${isReal ? "2026$" : "Nominal"}): <b>$${fmtNum(d.c)}/kW</b>` +
-          (d.mgmt ? `<br/>Mgmt Reported Unit Cost: $${fmtNum(d.mgmt * mult(d))}/kW` : "")
-        ));
-        pt.addEventListener("mouseleave", hideTip);
-        svg.appendChild(pt);
+      if (showGaap) {
+        gaapAll.forEach(d => {
+          const cx = xS(d.q), cy = yS(d.c);
+          const op = d.est ? "0.80" : "1";
+          const pt = el("circle", { cx, cy, r: 4.5, fill: colGaap, "fill-opacity": op, stroke: "none", style: "cursor:pointer" });
+          const tag = d.est ? `${d.p} (est)` : d.p;
+          pt.addEventListener("mousemove", e => showTip(e,
+            `<b>${tag} — GAAP Product COGS (ex-Install)</b><br/>` +
+            `Cumulative Gross Deployed: ${d.q.toFixed(3)} GW<br/>` +
+            `Real 2026 USD: <b>$${fmtNum(d.c)}/kW</b> (Nominal $${fmtNum(d.gaap)}/kW)` +
+            (d.mgmt ? `<br/>Mgmt Unit Cost (Real 2026$): $${fmtNum(d.mgmt * mult(d))}/kW` : "")
+          ));
+          pt.addEventListener("mouseleave", hideTip);
+          svg.appendChild(pt);
 
-        const [dx, dy] = labelOffsets[d.p] || [0, -10];
-        const shortLbl = d.est ? `${d.p} (est)` : d.p;
-        svg.appendChild(el("text", { x: cx + dx, y: cy + dy, "text-anchor": "middle", fill: d.est ? C.axis : C.text, "font-size": "11" }, shortLbl));
-      });
+          const [dx, dy] = gaapOffsets[d.p] || [0, -10];
+          const shortLbl = d.est ? `${d.p} (est)` : d.p;
+          svg.appendChild(el("text", { x: cx + dx, y: cy + dy, "text-anchor": "middle", fill: d.est ? C.axis : C.text, "font-size": "11" }, shortLbl));
+        });
+      }
 
       if (showMgmt) {
         mgmtAud.forEach(d => {
           const cx = xS(d.q), cy = yS(d.c);
-          const pt = el("circle", { cx, cy, r: 4, fill: C.red, "fill-opacity": "1", stroke: "none", style: "cursor:pointer" });
+          const pt = el("circle", { cx, cy, r: 4.2, fill: colMgmt, "fill-opacity": "1", stroke: "none", style: "cursor:pointer" });
           pt.addEventListener("mousemove", e => showTip(e,
-            `<b>${d.p} — Mgmt Reported Unit Product Cost (10-K)</b><br/>` +
-            `Cumulative Gross Deployed: ${d.q.toFixed(2)} GW<br/>` +
-            `Unit Product Cost (${isReal ? "2026$" : "Nominal"}): <b>$${fmtNum(d.c)}/kW</b>`
+            `<b>${d.p} — Mgmt Reported Unit Product Cost (S-1 / 10-K)</b><br/>` +
+            `Cumulative Gross Deployed: ${d.q.toFixed(3)} GW<br/>` +
+            `Real 2026 USD: <b>$${fmtNum(d.c)}/kW</b> (Nominal $${fmtNum(d.mgmt)}/kW)`
           ));
           pt.addEventListener("mouseleave", hideTip);
           svg.appendChild(pt);
+
+          if (!showGaap || d.p === "2016" || d.p === "2017") {
+            const dy = d.p === "2017" ? 16 : -10;
+            svg.appendChild(el("text", { x: cx, y: cy + dy, "text-anchor": "middle", fill: C.text, "font-size": "11" }, d.p));
+          }
         });
       }
 
@@ -521,12 +534,9 @@
         isLog ? "Cumulative gross deployment, GW (log₂ doubling scale)" : "Cumulative gross deployment (GW)"
       ));
 
-      const leg = showMgmt
-        ? [
-            { label: "GAAP Product COGS (ex-Install)", color: C.blue },
-            { label: "Mgmt Reported Unit Cost (2018–23)", color: C.red }
-          ]
-        : [{ label: "GAAP Product COGS (ex-Install)", color: C.blue }];
+      const leg = [];
+      if (showGaap) leg.push({ label: "GAAP Product COGS (2018–Q3 26)", color: colGaap });
+      if (showMgmt) leg.push({ label: "Mgmt Reported Unit Cost (2016–23)", color: colMgmt });
       drawLegendSvg(svg, leg, H - 14, W / 2);
 
       const box = document.getElementById("fig0");
@@ -537,7 +547,7 @@
         <table class="xover-table">
           <thead>
             <tr>
-              <th>Empirical Series (${isReal ? "Real 2026 USD" : "Nominal USD"})</th>
+              <th>Empirical Series (Real 2026 USD, ex-Install)</th>
               <th class="num">Periods</th>
               <th class="num">Doublings</th>
               <th class="num">OLS Learning Rate</th>
@@ -547,9 +557,17 @@
           </thead>
           <tbody>
             <tr>
-              <td><b>GAAP Product COGS / kW (ex-Install)</b></td>
+              <td><b style="color:#E34948;">Mgmt Reported Unit Product Cost (Audited S-1 / 10-K)</b></td>
+              <td class="num">2016–2023 (n=8)</td>
+              <td class="num">2.5×</td>
+              <td class="num" style="color:#E34948;font-weight:700;">${fitMgmtAud.lr.toFixed(1)}%</td>
+              <td class="num">${fitMgmtAud.lrLo.toFixed(1)}%–${fitMgmtAud.lrHi.toFixed(1)}%</td>
+              <td class="num">${fitMgmtAud.r2.toFixed(3)}</td>
+            </tr>
+            <tr>
+              <td><b style="color:#2A78D6;">GAAP Product COGS / kW (Post-ASC 606)</b></td>
               <td class="num">2018–Q3 26 (n=9)</td>
-              <td class="num">3.1×</td>
+              <td class="num">2.9×</td>
               <td class="num hit-fast">${fitGaapAll.lr.toFixed(1)}%</td>
               <td class="num">${fitGaapAll.lrLo.toFixed(1)}%–${fitGaapAll.lrHi.toFixed(1)}%</td>
               <td class="num">${fitGaapAll.r2.toFixed(3)}</td>
@@ -557,26 +575,18 @@
             <tr>
               <td>GAAP Product COGS / kW (Audited 10-K Only)</td>
               <td class="num">2018–2023 (n=6)</td>
-              <td class="num">1.9×</td>
+              <td class="num">1.8×</td>
               <td class="num">${fitGaapAud.lr.toFixed(1)}%</td>
               <td class="num">${fitGaapAud.lrLo.toFixed(1)}%–${fitGaapAud.lrHi.toFixed(1)}%</td>
               <td class="num">${fitGaapAud.r2.toFixed(3)}</td>
-            </tr>
-            <tr>
-              <td>Mgmt Reported Unit Product Cost (Audited 10-K)</td>
-              <td class="num">2018–2023 (n=6)</td>
-              <td class="num">1.9×</td>
-              <td class="num" style="color:#E34948;font-weight:700;">${fitMgmtAud.lr.toFixed(1)}%</td>
-              <td class="num">${fitMgmtAud.lrLo.toFixed(1)}%–${fitMgmtAud.lrHi.toFixed(1)}%</td>
-              <td class="num">${fitMgmtAud.r2.toFixed(3)}</td>
             </tr>
           </tbody>
         </table>
       `;
 
       document.getElementById("fig0-note").textContent =
-        `Sources: Bloom Energy FY2018–FY2025 Form 10-Ks, Q3 2026 Form 10-Q (Product Cost of Revenue strictly excluding Installation Cost of Revenue), S-1 IPO filing (~250 MW pre-2018 installed base), and BLS CPI-U for the Real 2026 USD toggle. ` +
-        `Audited 2018–2023 acceptances are rendered at 100% opacity; derived 2024 (est), 2025 (est), and Q3 26 (est) points are shaded to 80% opacity.`;
+        `Sources: Bloom Energy Form S-1 (297 MW cumulative deployed as of Dec 31, 2017; FY2016–FY2017 acceptances of 68.7 MW & 62.2 MW and unit product costs of $4,519 & $3,363/kW nominal), FY2018–FY2025 Form 10-Ks, Q3 2026 Form 10-Q (Product Cost of Revenue excluding Installation), and BLS CPI-U (deflated to Real 2026 USD). ` +
+        `Caveats: 2016–2017 GAAP Product COGS is omitted due to pre-ASC 606 ratable lease accounting (84% ratable in 2016). Earlier private-era deployments (166.1 MW pre-2016) lack audited annual unit costs, though the S-1 reports a 54% product-cost drop over the five years preceding the 2018 IPO. Audited 2016–2023 points are rendered at 100% opacity; derived 2024–Q3 2026 (est) points are shaded to 80% opacity.`;
     }
 
     function renderFig1() {
